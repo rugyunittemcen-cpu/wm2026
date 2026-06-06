@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#C8102E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WM 2026">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="FIFA WM 2026 Turniersimulator – alle Gruppen und K.O.-Runden">
+<link rel="manifest" id="manifest-placeholder">
+<title>FIFA WM 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #C8102E;
+  --red-dark: #8B0A1F;
+  --red-light: #FF2D50;
+  --gold: #FFD700;
+  --gold-dark: #C9A600;
+  --bg: #0A0A0F;
+  --bg2: #13131A;
+  --bg3: #1C1C28;
+  --surface: #22222F;
+  --surface2: #2A2A3A;
+  --border: rgba(255,255,255,0.07);
+  --text: #F0F0F0;
+  --text-muted: #888;
+  --green: #00E676;
+  --blue: #2979FF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  padding-bottom: 70px;
+}
+
+/* ── INSTALL BANNER ── */
+#install-banner {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: linear-gradient(135deg, var(--red-dark), var(--red));
+  padding: 0.8rem 1rem;
+  z-index: 1000;
+  align-items: center;
+  gap: 0.8rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+#install-banner.visible { display: flex; }
+.install-text { flex: 1; font-size: 0.85rem; font-weight: 600; }
+.install-text span { display: block; font-size: 0.7rem; opacity: 0.8; font-weight: 400; }
+#btn-install {
+  background: white;
+  color: var(--red);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#btn-dismiss {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.2rem;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative;
+  background: linear-gradient(135deg, #0A0A0F 0%, #1a0008 50%, #0A0A0F 100%);
+  padding: 2rem 1rem 1rem;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(200,16,46,0.35) 0%, transparent 70%);
+}
+.header-badge {
+  display: inline-block;
+  background: var(--red);
+  color: white;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 3px 12px;
+  border-radius: 2px;
+  margin-bottom: 0.5rem;
+  position: relative;
+}
+header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 10vw, 5rem);
+  letter-spacing: 4px;
+  line-height: 1;
+  position: relative;
+  background: linear-gradient(180deg, #fff 0%, #aaa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+header h1 span {
+  background: linear-gradient(135deg, var(--gold) 0%, #FF8C00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-sub {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+  position: relative;
+}
+
+/* ── BOTTOM NAV (Mobile) ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bnav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.2rem;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  gap: 2px;
+}
+.bnav-item.active { color: var(--red); }
+.bnav-icon { font-size: 1.2rem; line-height: 1; }
+
+/* ── MAIN ── */
+main { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+.view { display: none; }
+.view.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 3px;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--red) 0%, transparent 100%);
+}
+
+/* ── PROGRESS ── */
+.progress-bar {
+  height: 3px;
+  background: var(--surface);
+  border-radius: 2px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  border-radius: 2px;
+  transition: width 0.5s;
+}
+
+/* ── GRUPPE CARDS ── */
+.gruppen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+.gruppe-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.gruppe-header {
+  background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.gruppe-letter {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: rgba(255,255,255,0.25);
+}
+.gruppe-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: white;
+}
+.gruppe-progress-text {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.6);
+}
+
+/* ── TABELLE ── */
+.tabelle { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.tabelle thead th {
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 0.4rem 0.6rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.tabelle thead th:nth-child(2) { text-align: left; }
+.tabelle tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.tabelle tbody tr.qualifiziert { border-left: 3px solid var(--green); }
+.tabelle tbody tr.moeglich { border-left: 3px solid var(--gold); }
+.tabelle td { padding: 0.5rem 0.6rem; text-align: center; }
+.tabelle td:nth-child(2) { text-align: left; }
+.team-rank { font-family:'Bebas Neue',sans-serif; font-size:1rem; color:var(--text-muted); }
+.team-name-cell { display:flex; align-items:center; gap:0.5rem; font-weight:600; font-size:0.85rem; }
+.pts { font-weight:700; color:var(--gold); }
+.tordiff.pos { color:var(--green); }
+.tordiff.neg { color:#ff5252; }
+
+/* ── SPIELE ── */
+.spiele-list { padding: 0.6rem 0.8rem; display:flex; flex-direction:column; gap:0.4rem; }
+.spiel-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto auto;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.5rem 0.6rem;
+}
+.spiel-row.gespielt { background: var(--surface2); }
+.spiel-home { text-align:right; font-weight:600; font-size:0.8rem; }
+.spiel-away { text-align:left; font-weight:600; font-size:0.8rem; }
+.spiel-score { display:flex; gap:3px; align-items:center; }
+.score-input {
+  width: 36px; height: 32px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--gold);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  text-align: center;
+  outline: none;
+  -webkit-appearance: none;
+}
+.score-input:focus { border-color: var(--red); }
+.score-sep { color:var(--text-muted); font-weight:700; }
+.btn-confirm {
+  background: var(--red);
+  border: none;
+  color: white;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.btn-confirm:active { background: var(--red-light); transform: scale(0.95); }
+.btn-reset-spiel {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.7rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.spiel-datum { font-size:0.65rem; color:var(--text-muted); text-align:center; margin-top:-2px; }
+
+/* ── KO ── */
+.ko-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.ko-spiel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.ko-spiel:hover { box-shadow: 0 4px 20px rgba(200,16,46,0.2); }
+.ko-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.15s;
+  min-height: 44px;
+}
+.ko-team:first-child { border-bottom: 1px solid var(--border); }
+.ko-team.winner { background: rgba(200,16,46,0.2); color: var(--gold); }
+.ko-team.tbd { color: var(--text-muted); font-style: italic; font-weight: 400; font-size:0.8rem; }
+.ko-score-box { display:flex; gap:4px; align-items:center; flex-shrink:0; }
+.ko-score-inp {
+  width: 34px; height: 30px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--gold);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  text-align: center;
+  outline: none;
+  -webkit-appearance: none;
+}
+.ko-score-inp:focus { border-color: var(--red); }
+.ko-spiel-footer {
+  background: var(--surface);
+  padding: 0.3rem 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ko-spiel-info { font-size:0.65rem; color:var(--text-muted); flex:1; }
+.ko-btn {
+  background: var(--red);
+  border: none;
+  color: white;
+  padding: 0.3rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.ko-btn:active { transform: scale(0.97); }
+
+/* ── LEGENDE ── */
+.legende {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.leg-item { display:flex; align-items:center; gap:0.4rem; }
+.leg-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+/* ── WELTMEISTER ── */
+.weltmeister-card {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: linear-gradient(135deg, #1a0008, #2a0010);
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  max-width: 500px;
+  margin: 2rem auto;
+  box-shadow: 0 0 60px rgba(255,215,0,0.15);
+}
+.wm-trophy { font-size: 4rem; margin-bottom: 0.5rem; }
+.wm-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--gold);
+  letter-spacing: 4px;
+}
+.wm-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.5rem;
+  color: white;
+  margin-top: 0.3rem;
+  text-shadow: 0 0 40px var(--gold);
+  letter-spacing: 2px;
+}
+.wm-info { color: var(--text-muted); margin-top: 1rem; font-size: 0.85rem; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 80px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface2);
+  border: 1px solid var(--red);
+  border-radius: 20px;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 999;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
+
+/* ── RESET BTN ── */
+.reset-btn {
+  display: block;
+  margin: 0 auto 1rem;
+  background: transparent;
+  border: 1px solid rgba(200,16,46,0.4);
+  color: #ff6b6b;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .gruppen-grid { grid-template-columns: 1fr; }
+  .ko-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <div>📲</div>
+  <div class="install-text">
+    Als App installieren
+    <span>Zum Homescreen hinzufügen</span>
+  </div>
+  <button id="btn-install">Installieren</button>
+  <button id="btn-dismiss">✕</button>
+</div>
+
+<header>
+  <div class="header-badge">Turniersimulator</div>
+  <h1>WM <span>2026</span></h1>
+  <div class="header-sub">USA · Kanada · Mexiko</div>
+</header>
+
+<main>
+  <div id="view-gruppen" class="view active">
+    <div class="section-title">Gruppenphase</div>
+    <div class="legende">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Direkt qualifiziert (Platz 1+2)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--gold)"></div>Evtl. qualifiziert (Platz 3)</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-gruppen" style="width:0%"></div></div>
+    <div class="gruppen-grid" id="gruppen-container"></div>
+    <br>
+    <button class="reset-btn" onclick="resetAll()">↺ Alle Ergebnisse zurücksetzen</button>
+  </div>
+
+  <div id="view-sechzehntel" class="view">
+    <div class="section-title">Sechzehntelfinale</div>
+    <div class="ko-grid" id="sechzehntel-container"></div>
+  </div>
+
+  <div id="view-achtel" class="view">
+    <div class="section-title">Achtelfinale</div>
+    <div class="ko-grid" id="achtel-container"></div>
+  </div>
+
+  <div id="view-viertel" class="view">
+    <div class="section-title">Viertelfinale</div>
+    <div class="ko-grid" id="viertel-container"></div>
+  </div>
+
+  <div id="view-halbfinale" class="view">
+    <div class="section-title">Halbfinale + Platz 3</div>
+    <div class="ko-grid" id="halbfinale-container"></div>
+  </div>
+
+  <div id="view-finale" class="view">
+    <div class="section-title">Finale</div>
+    <div class="ko-grid" id="finale-container"></div>
+    <div class="weltmeister-card" id="weltmeister-display" style="display:none">
+      <div class="wm-trophy">🏆</div>
+      <div class="wm-title">Weltmeister 2026</div>
+      <div class="wm-name" id="weltmeister-name"></div>
+      <div class="wm-info">19. Juli 2026 · MetLife Stadium · New York</div>
+    </div>
+  </div>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" onclick="showView('gruppen',this)">
+    <span class="bnav-icon">⚽</span>Gruppen
+  </button>
+  <button class="bnav-item" onclick="showView('sechzehntel',this)">
+    <span class="bnav-icon">32</span>1/16
+  </button>
+  <button class="bnav-item" onclick="showView('achtel',this)">
+    <span class="bnav-icon">16</span>AF
+  </button>
+  <button class="bnav-item" onclick="showView('viertel',this)">
+    <span class="bnav-icon">8</span>VF
+  </button>
+  <button class="bnav-item" onclick="showView('halbfinale',this)">
+    <span class="bnav-icon">4</span>HF
+  </button>
+  <button class="bnav-item" onclick="showView('finale',this)">
+    <span class="bnav-icon">🥇</span>Final
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATEN ──────────────────────────────────────────
+const GRUPPEN = {
+  A:{teams:["Mexiko","Südkorea","Tschechien","Südafrika"],spiele:[
+    {id:"A1",heim:"Mexiko",gast:"Südafrika",datum:"11.06.",ort:"Mexiko-Stadt"},
+    {id:"A2",heim:"Südkorea",gast:"Tschechien",datum:"12.06.",ort:"Guadalajara"},
+    {id:"A3",heim:"Mexiko",gast:"Südkorea",datum:"19.06.",ort:"Guadalajara"},
+    {id:"A4",heim:"Tschechien",gast:"Südafrika",datum:"18.06.",ort:"Atlanta"},
+    {id:"A5",heim:"Tschechien",gast:"Mexiko",datum:"25.06.",ort:"Mexiko-Stadt"},
+    {id:"A6",heim:"Südafrika",gast:"Südkorea",datum:"25.06.",ort:"Monterrey"},
+  ]},
+  B:{teams:["Schweiz","Kanada","Katar","Bosnien-H."],spiele:[
+    {id:"B1",heim:"Kanada",gast:"Bosnien-H.",datum:"12.06.",ort:"Toronto"},
+    {id:"B2",heim:"Katar",gast:"Schweiz",datum:"13.06.",ort:"San Francisco"},
+    {id:"B3",heim:"Kanada",gast:"Katar",datum:"19.06.",ort:"Vancouver"},
+    {id:"B4",heim:"Schweiz",gast:"Bosnien-H.",datum:"18.06.",ort:"Los Angeles"},
+    {id:"B5",heim:"Schweiz",gast:"Kanada",datum:"24.06.",ort:"Vancouver"},
+    {id:"B6",heim:"Bosnien-H.",gast:"Katar",datum:"24.06.",ort:"Seattle"},
+  ]},
+  C:{teams:["Brasilien","Marokko","Schottland","Haiti"],spiele:[
+    {id:"C1",heim:"Brasilien",gast:"Marokko",datum:"14.06.",ort:"New York"},
+    {id:"C2",heim:"Haiti",gast:"Schottland",datum:"14.06.",ort:"Boston"},
+    {id:"C3",heim:"Brasilien",gast:"Haiti",datum:"20.06.",ort:"Philadelphia"},
+    {id:"C4",heim:"Schottland",gast:"Marokko",datum:"20.06.",ort:"Boston"},
+    {id:"C5",heim:"Schottland",gast:"Brasilien",datum:"25.06.",ort:"Miami"},
+    {id:"C6",heim:"Marokko",gast:"Haiti",datum:"25.06.",ort:"Atlanta"},
+  ]},
+  D:{teams:["USA","Paraguay","Australien","Türkei"],spiele:[
+    {id:"D1",heim:"USA",gast:"Paraguay",datum:"13.06.",ort:"Los Angeles"},
+    {id:"D2",heim:"Australien",gast:"Türkei",datum:"14.06.",ort:"Vancouver"},
+    {id:"D3",heim:"USA",gast:"Australien",datum:"19.06.",ort:"Seattle"},
+    {id:"D4",heim:"Türkei",gast:"Paraguay",datum:"20.06.",ort:"San Francisco"},
+    {id:"D5",heim:"Türkei",gast:"USA",datum:"26.06.",ort:"Los Angeles"},
+    {id:"D6",heim:"Paraguay",gast:"Australien",datum:"26.06.",ort:"San Francisco"},
+  ]},
+  E:{teams:["Deutschland","Elfenbeinküste","Ecuador","Curaçao"],spiele:[
+    {id:"E1",heim:"Deutschland",gast:"Curaçao",datum:"14.06.",ort:"Houston"},
+    {id:"E2",heim:"Elfenbeinküste",gast:"Ecuador",datum:"15.06.",ort:"Philadelphia"},
+    {id:"E3",heim:"Deutschland",gast:"Elfenbeinküste",datum:"20.06.",ort:"Toronto"},
+    {id:"E4",heim:"Ecuador",gast:"Curaçao",datum:"21.06.",ort:"Kansas City"},
+    {id:"E5",heim:"Ecuador",gast:"Deutschland",datum:"25.06.",ort:"New York"},
+    {id:"E6",heim:"Curaçao",gast:"Elfenbeinküste",datum:"25.06.",ort:"Miami"},
+  ]},
+  F:{teams:["Niederlande","Japan","Tunesien","Schweden"],spiele:[
+    {id:"F1",heim:"Niederlande",gast:"Japan",datum:"13.06.",ort:"–"},
+    {id:"F2",heim:"Tunesien",gast:"Schweden",datum:"13.06.",ort:"–"},
+    {id:"F3",heim:"Niederlande",gast:"Tunesien",datum:"22.06.",ort:"–"},
+    {id:"F4",heim:"Japan",gast:"Schweden",datum:"22.06.",ort:"–"},
+    {id:"F5",heim:"Schweden",gast:"Niederlande",datum:"27.06.",ort:"–"},
+    {id:"F6",heim:"Japan",gast:"Tunesien",datum:"27.06.",ort:"–"},
+  ]},
+  G:{teams:["Belgien","Ägypten","Iran","Neuseeland"],spiele:[
+    {id:"G1",heim:"Belgien",gast:"Ägypten",datum:"15.06.",ort:"–"},
+    {id:"G2",heim:"Iran",gast:"Neuseeland",datum:"16.06.",ort:"–"},
+    {id:"G3",heim:"Belgien",gast:"Iran",datum:"23.06.",ort:"–"},
+    {id:"G4",heim:"Neuseeland",gast:"Ägypten",datum:"24.06.",ort:"–"},
+    {id:"G5",heim:"Neuseeland",gast:"Belgien",datum:"28.06.",ort:"–"},
+    {id:"G6",heim:"Ägypten",gast:"Iran",datum:"28.06.",ort:"–"},
+  ]},
+  H:{teams:["Spanien","Uruguay","Saudi-Arab.","Kap Verde"],spiele:[
+    {id:"H1",heim:"Spanien",gast:"Uruguay",datum:"15.06.",ort:"–"},
+    {id:"H2",heim:"Saudi-Arab.",gast:"Kap Verde",datum:"15.06.",ort:"–"},
+    {id:"H3",heim:"Spanien",gast:"Saudi-Arab.",datum:"24.06.",ort:"–"},
+    {id:"H4",heim:"Uruguay",gast:"Kap Verde",datum:"24.06.",ort:"–"},
+    {id:"H5",heim:"Kap Verde",gast:"Spanien",datum:"28.06.",ort:"–"},
+    {id:"H6",heim:"Uruguay",gast:"Saudi-Arab.",datum:"28.06.",ort:"–"},
+  ]},
+  I:{teams:["Frankreich","Norwegen","Senegal","Irak"],spiele:[
+    {id:"I1",heim:"Frankreich",gast:"Senegal",datum:"16.06.",ort:"–"},
+    {id:"I2",heim:"Irak",gast:"Norwegen",datum:"17.06.",ort:"–"},
+    {id:"I3",heim:"Frankreich",gast:"Irak",datum:"23.06.",ort:"–"},
+    {id:"I4",heim:"Norwegen",gast:"Senegal",datum:"23.06.",ort:"–"},
+    {id:"I5",heim:"Senegal",gast:"Irak",datum:"28.06.",ort:"–"},
+    {id:"I6",heim:"Norwegen",gast:"Frankreich",datum:"28.06.",ort:"–"},
+  ]},
+  J:{teams:["Argentinien","Österreich","Algerien","Jordanien"],spiele:[
+    {id:"J1",heim:"Argentinien",gast:"Algerien",datum:"16.06.",ort:"–"},
+    {id:"J2",heim:"Österreich",gast:"Jordanien",datum:"17.06.",ort:"–"},
+    {id:"J3",heim:"Argentinien",gast:"Österreich",datum:"23.06.",ort:"–"},
+    {id:"J4",heim:"Jordanien",gast:"Algerien",datum:"24.06.",ort:"–"},
+    {id:"J5",heim:"Algerien",gast:"Österreich",datum:"28.06.",ort:"–"},
+    {id:"J6",heim:"Jordanien",gast:"Argentinien",datum:"28.06.",ort:"–"},
+  ]},
+  K:{teams:["Portugal","Kolumbien","Usbekistan","DR Kongo"],spiele:[
+    {id:"K1",heim:"Portugal",gast:"Usbekistan",datum:"17.06.",ort:"–"},
+    {id:"K2",heim:"Kolumbien",gast:"DR Kongo",datum:"17.06.",ort:"–"},
+    {id:"K3",heim:"Portugal",gast:"Kolumbien",datum:"24.06.",ort:"–"},
+    {id:"K4",heim:"DR Kongo",gast:"Usbekistan",datum:"25.06.",ort:"–"},
+    {id:"K5",heim:"Usbekistan",gast:"Kolumbien",datum:"29.06.",ort:"–"},
+    {id:"K6",heim:"DR Kongo",gast:"Portugal",datum:"29.06.",ort:"–"},
+  ]},
+  L:{teams:["England","Kroatien","Ghana","Panama"],spiele:[
+    {id:"L1",heim:"England",gast:"Kroatien",datum:"17.06.",ort:"Dallas"},
+    {id:"L2",heim:"Ghana",gast:"Panama",datum:"18.06.",ort:"–"},
+    {id:"L3",heim:"England",gast:"Ghana",datum:"25.06.",ort:"–"},
+    {id:"L4",heim:"Panama",gast:"Kroatien",datum:"26.06.",ort:"–"},
+    {id:"L5",heim:"Panama",gast:"England",datum:"29.06.",ort:"–"},
+    {id:"L6",heim:"Kroatien",gast:"Ghana",datum:"29.06.",ort:"–"},
+  ]},
+};
+
+const KO = {
+  sechzehntel:[
+    {id:"S1", datum:"28.06.",ort:"Los Angeles", h:"2A",g:"2B"},
+    {id:"S2", datum:"29.06.",ort:"Boston",       h:"1C",g:"2F"},
+    {id:"S3", datum:"29.06.",ort:"Dallas",        h:"1E",g:"3ABCDF"},
+    {id:"S4", datum:"30.06.",ort:"Monterrey",     h:"1F",g:"2C"},
+    {id:"S5", datum:"30.06.",ort:"New York",      h:"2E",g:"2I"},
+    {id:"S6", datum:"30.06.",ort:"Seattle",       h:"1I",g:"3CDFGH"},
+    {id:"S7", datum:"01.07.",ort:"Mexico City",   h:"1A",g:"3CEFHI"},
+    {id:"S8", datum:"01.07.",ort:"Atlanta",       h:"1L",g:"3EHIJK"},
+    {id:"S9", datum:"01.07.",ort:"Kansas City",   h:"1G",g:"3AEHIJ"},
+    {id:"S10",datum:"03.07.",ort:"Toronto",       h:"2K",g:"2L"},
+    {id:"S11",datum:"02.07.",ort:"Los Angeles",   h:"1H",g:"2J"},
+    {id:"S12",datum:"02.07.",ort:"Houston",       h:"1D",g:"3BEFIJ"},
+    {id:"S13",datum:"03.07.",ort:"Miami",         h:"1J",g:"2H"},
+    {id:"S14",datum:"03.07.",ort:"Dallas",        h:"2D",g:"2G"},
+    {id:"S15",datum:"03.07.",ort:"Vancouver",     h:"1B",g:"3EFGIJ"},
+    {id:"S16",datum:"04.07.",ort:"Kansas City",   h:"1K",g:"3DEIJL"},
+  ],
+  achtel:[
+    {id:"AF1",datum:"04.07.",ort:"Boston",      h:"WS1", g:"WS2"},
+    {id:"AF2",datum:"04.07.",ort:"Los Angeles", h:"WS3", g:"WS4"},
+    {id:"AF3",datum:"05.07.",ort:"Houston",     h:"WS5", g:"WS6"},
+    {id:"AF4",datum:"06.07.",ort:"Toronto",     h:"WS7", g:"WS8"},
+    {id:"AF5",datum:"05.07.",ort:"Dallas",      h:"WS9", g:"WS10"},
+    {id:"AF6",datum:"06.07.",ort:"Los Angeles", h:"WS11",g:"WS12"},
+    {id:"AF7",datum:"07.07.",ort:"Miami",       h:"WS13",g:"WS14"},
+    {id:"AF8",datum:"07.07.",ort:"Vancouver",   h:"WS15",g:"WS16"},
+  ],
+  viertel:[
+    {id:"VF1",datum:"09.07.",ort:"Boston",      h:"WAF1",g:"WAF2"},
+    {id:"VF2",datum:"10.07.",ort:"Los Angeles", h:"WAF3",g:"WAF4"},
+    {id:"VF3",datum:"11.07.",ort:"Miami",       h:"WAF5",g:"WAF6"},
+    {id:"VF4",datum:"12.07.",ort:"Kansas City", h:"WAF7",g:"WAF8"},
+  ],
+  halbfinale:[
+    {id:"HF1",datum:"14.07.",ort:"Dallas",      h:"WVF1",g:"WVF2"},
+    {id:"HF2",datum:"15.07.",ort:"Miami",       h:"WVF3",g:"WVF4"},
+    {id:"P3", datum:"18.07.",ort:"Hard Rock Stadium, Miami", h:"LHF1",g:"LHF2",platz3:true},
+  ],
+  finale:[
+    {id:"FIN",datum:"19.07.",ort:"MetLife Stadium, New York",h:"WHF1",g:"WHF2"},
+  ]
+};
+
+// ── STATE ─────────────────────────────────────────
+let state = { erg:{}, koW:{}, koL:{} };
+
+function save() {
+  try { localStorage.setItem('wm26',JSON.stringify(state)); } catch(e){}
+}
+function load() {
+  try { const s=localStorage.getItem('wm26'); if(s) state=JSON.parse(s); } catch(e){}
+}
+
+// ── GRUPPENBERECHNUNG ─────────────────────────────
+function gruppenTabelle(key) {
+  const g = GRUPPEN[key];
+  const st = {};
+  g.teams.forEach(t => st[t]={sp:0,g:0,u:0,n:0,tf:0,tg:0,pk:0});
+  g.spiele.forEach(sp => {
+    const e = state.erg[sp.id];
+    if(!e) return;
+    const h=sp.heim,a=sp.gast,hg=e.h,ag=e.g;
+    st[h].sp++; st[a].sp++;
+    st[h].tf+=hg; st[h].tg+=ag;
+    st[a].tf+=ag; st[a].tg+=hg;
+    if(hg>ag){st[h].g++;st[h].pk+=3;st[a].n++;}
+    else if(ag>hg){st[a].g++;st[a].pk+=3;st[h].n++;}
+    else{st[h].u++;st[h].pk++;st[a].u++;st[a].pk++;}
+  });
+  return g.teams.map(t=>({name:t,...st[t],td:st[t].tf-st[t].tg}))
+    .sort((a,b)=>b.pk-a.pk||b.td-a.td||b.tf-a.tf||a.name.localeCompare(b.name));
+}
+
+function gruppenPlatz(key,platz) {
+  const tab=gruppenTabelle(key);
+  return (tab[platz-1]&&tab[platz-1].sp>0)?tab[platz-1].name:null;
+}
+
+function resolveTeam(src) {
+  if(!src) return null;
+  const gm=src.match(/^([123])([A-L])$/);
+  if(gm) return gruppenPlatz(gm[2],parseInt(gm[1]));
+  if(src.startsWith('3')) return 'Bester Dritter*';
+  if(src.startsWith('W')) return state.koW[src.slice(1)]||null;
+  if(src.startsWith('L')) return state.koL[src.slice(1)]||null;
+  return null;
+}
+
+// ── RENDER GRUPPEN ────────────────────────────────
+function renderGruppen() {
+  const con = document.getElementById('gruppen-container');
+  con.innerHTML='';
+  let tot=0,gsp=0;
+  Object.entries(GRUPPEN).forEach(([key,gruppe],gi)=>{
+    tot+=gruppe.spiele.length;
+    const gesp=gruppe.spiele.filter(s=>state.erg[s.id]).length;
+    gsp+=gesp;
+    const tab=gruppenTabelle(key);
+    const card=document.createElement('div');
+    card.className='gruppe-card';
+
+    // Tabelle
+    let html=`
+      <div class="gruppe-header">
+        <div class="gruppe-letter">${key}</div>
+        <div class="gruppe-name">Gruppe ${key}</div>
+        <div class="gruppe-progress-text">${gesp}/6</div>
+      </div>
+      <table class="tabelle">
+        <thead><tr><th>#</th><th>Team</th><th>Sp</th><th>Pkt</th><th>Tore</th><th>±</th></tr></thead>
+        <tbody>
+    `;
+    tab.forEach((t,i)=>{
+      const cls=i<2?'qualifiziert':i===2?'moeglich':'';
+      const diff=t.td>0?'+'+t.td:t.td;
+      const dc=t.td>0?'pos':t.td<0?'neg':'';
+      html+=`<tr class="${cls}">
+        <td><span class="team-rank">${i+1}</span></td>
+        <td><div class="team-name-cell">${t.name}</div></td>
+        <td>${t.sp}</td>
+        <td class="pts">${t.pk}</td>
+        <td style="color:var(--text-muted);font-size:0.8rem">${t.tf}:${t.tg}</td>
+        <td class="tordiff ${dc}">${t.sp>0?diff:'–'}</td>
+      </tr>`;
+    });
+    html+='</tbody></table>';
+
+    // Spiele
+    html+='<div class="spiele-list">';
+    gruppe.spiele.forEach(sp=>{
+      const e=state.erg[sp.id];
+      html+=`
+        <div class="spiel-row ${e?'gespielt':''}" id="sr-${sp.id}">
+          <span class="spiel-home">${sp.heim}</span>
+          <div class="spiel-score">
+            <input type="number" min="0" max="20" inputmode="numeric" class="score-input"
+              id="ih-${sp.id}" value="${e?e.h:''}">
+            <span class="score-sep">:</span>
+            <input type="number" min="0" max="20" inputmode="numeric" class="score-input"
+              id="ig-${sp.id}" value="${e?e.g:''}">
+          </div>
+          <span class="spiel-away">${sp.gast}</span>
+          <button class="btn-confirm" onclick="confirmSpiel('${sp.id}','${sp.heim}','${sp.gast}')">✓</button>
+          ${e?`<button class="btn-reset-spiel" onclick="resetSpiel('${sp.id}')">✕</button>`:'<span></span>'}
+        </div>
+        <div class="spiel-datum">${sp.datum}${sp.ort!=='–'?' · '+sp.ort:''}</div>
+      `;
+    });
+    html+='</div>';
+    card.innerHTML=html;
+    con.appendChild(card);
+  });
+  const pct=Math.round(gsp/tot*100);
+  document.getElementById('progress-gruppen').style.width=pct+'%';
+}
+
+function confirmSpiel(id,heim,gast) {
+  const h=parseInt(document.getElementById('ih-'+id).value);
+  const g=parseInt(document.getElementById('ig-'+id).value);
+  if(isNaN(h)||isNaN(g)||h<0||g<0){showToast('⚠️ Bitte Ergebnis eingeben');return;}
+  state.erg[id]={h,g};
+  showToast(`✓ ${heim} ${h}:${g} ${gast}`);
+  renderGruppen(); save();
+}
+
+function resetSpiel(id) {
+  delete state.erg[id];
+  renderGruppen(); save();
+}
+
+// ── RENDER KO ─────────────────────────────────────
+function renderKO(rundeKey, conId) {
+  const con=document.getElementById(conId);
+  if(!con) return;
+  con.innerHTML='';
+  KO[rundeKey].forEach(sp=>{
+    const heim=resolveTeam(sp.h);
+    const gast=resolveTeam(sp.g);
+    const w=state.koW[sp.id];
+    const e=state.erg['KO_'+sp.id];
+    const bereit=heim&&gast;
+    const card=document.createElement('div');
+    card.className='ko-spiel';
+    card.innerHTML=`
+      <div class="ko-team ${w&&w===heim?'winner':''} ${!heim?'tbd':''}">
+        <span>${heim||'– wird ermittelt –'}</span>
+        <div class="ko-score-box">
+          <input type="number" min="0" inputmode="numeric" class="ko-score-inp"
+            id="kh-${sp.id}" value="${e?e.h:''}" ${!bereit?'disabled':''}>
+        </div>
+      </div>
+      <div class="ko-team ${w&&w===gast?'winner':''} ${!gast?'tbd':''}">
+        <span>${gast||'– wird ermittelt –'}</span>
+        <div class="ko-score-box">
+          <input type="number" min="0" inputmode="numeric" class="ko-score-inp"
+            id="kg-${sp.id}" value="${e?e.g:''}" ${!bereit?'disabled':''}>
+        </div>
+      </div>
+      <div class="ko-spiel-footer">
+        <span class="ko-spiel-info">${sp.datum} · ${sp.ort}${sp.platz3?' · 🥉 Platz 3':''}</span>
+        ${bereit?`<button class="ko-btn" onclick="confirmKO('${sp.id}')">✓ OK</button>`:''}
+      </div>
+    `;
+    con.appendChild(card);
+  });
+}
+
+function confirmKO(id) {
+  const h=parseInt(document.getElementById('kh-'+id).value);
+  const g=parseInt(document.getElementById('kg-'+id).value);
+  if(isNaN(h)||isNaN(g)||h<0||g<0){showToast('⚠️ Ergebnis eingeben');return;}
+  if(h===g){showToast('⚠️ Kein Unentschieden im K.O.!');return;}
+
+  let sp=null;
+  for(const r of Object.values(KO)){const f=r.find(s=>s.id===id);if(f){sp=f;break;}}
+  if(!sp) return;
+
+  const heim=resolveTeam(sp.h), gast=resolveTeam(sp.g);
+  const sieger=h>g?heim:gast, verlierer=h>g?gast:heim;
+  state.erg['KO_'+id]={h,g};
+  state.koW[id]=sieger;
+  state.koL[id]=verlierer;
+  showToast(`🏆 ${sieger} zieht weiter!`);
+
+  if(id==='FIN'){
+    document.getElementById('weltmeister-name').textContent=sieger;
+    document.getElementById('weltmeister-display').style.display='block';
+    setTimeout(()=>showToast(`🌟 ${sieger} ist Weltmeister 2026!`),500);
+  }
+  renderAllKO(); save();
+}
+
+function renderAllKO() {
+  renderKO('sechzehntel','sechzehntel-container');
+  renderKO('achtel','achtel-container');
+  renderKO('viertel','viertel-container');
+  renderKO('halbfinale','halbfinale-container');
+  renderKO('finale','finale-container');
+}
+
+// ── NAV ───────────────────────────────────────────
+function showView(name, btn) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name!=='gruppen') renderAllKO();
+  window.scrollTo(0,0);
+}
+
+// ── RESET ─────────────────────────────────────────
+function resetAll() {
+  if(!confirm('Alle Ergebnisse löschen?')) return;
+  state={erg:{},koW:{},koL:{}};
+  document.getElementById('weltmeister-display').style.display='none';
+  localStorage.removeItem('wm26');
+  renderGruppen(); renderAllKO();
+  showToast('↺ Zurückgesetzt');
+}
+
+// ── TOAST ─────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── PWA / INSTALL ─────────────────────────────────
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').classList.add('visible');
+});
+document.getElementById('btn-install').onclick=async()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const {outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('install-banner').classList.remove('visible');
+  if(outcome==='accepted') showToast('✓ App wird installiert!');
+};
+document.getElementById('btn-dismiss').onclick=()=>{
+  document.getElementById('install-banner').classList.remove('visible');
+};
+
+// Manifest inline erstellen
+const manifest={
+  name:"FIFA WM 2026 Simulator",
+  short_name:"WM 2026",
+  description:"Interaktiver WM 2026 Turniersimulator",
+  start_url:"./",
+  display:"standalone",
+  background_color:"#0A0A0F",
+  theme_color:"#C8102E",
+  orientation:"portrait-primary",
+  icons:[
+    {src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23C8102E'/><text y='.9em' font-size='80' x='10'>⚽</text></svg>",sizes:"any",type:"image/svg+xml"}
+  ]
+};
+const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+const mUrl=URL.createObjectURL(blob);
+const link=document.createElement('link');
+link.rel='manifest'; link.href=mUrl;
+document.head.appendChild(link);
+
+// Service Worker für Offline
+if('serviceWorker' in navigator) {
+  const swCode=`
+    const CACHE='wm2026-v1';
+    self.addEventListener('install',e=>e.waitUntil(
+      caches.open(CACHE).then(c=>c.addAll(['./',window.location.href]))
+    ));
+    self.addEventListener('fetch',e=>e.respondWith(
+      caches.match(e.request).then(r=>r||fetch(e.request))
+    ));
+  `;
+  const swBlob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+}
+
+// ── INIT ──────────────────────────────────────────
+load();
+renderGruppen();
+renderAllKO();
+</script>
+</body>
+</html>
