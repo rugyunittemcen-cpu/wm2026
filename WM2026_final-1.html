@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#C8102E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WM 2026">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="FIFA WM 2026 Turniersimulator – alle Gruppen und K.O.-Runden">
+<link rel="manifest" id="manifest-placeholder">
+<title>FIFA WM 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #C8102E;
+  --red-dark: #8B0A1F;
+  --red-light: #FF2D50;
+  --gold: #FFD700;
+  --gold-dark: #C9A600;
+  --bg: #0A0A0F;
+  --bg2: #13131A;
+  --bg3: #1C1C28;
+  --surface: #22222F;
+  --surface2: #2A2A3A;
+  --border: rgba(255,255,255,0.07);
+  --text: #F0F0F0;
+  --text-muted: #888;
+  --green: #00E676;
+  --blue: #2979FF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  padding-bottom: 70px;
+}
+
+/* ── INSTALL BANNER ── */
+#install-banner {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: linear-gradient(135deg, var(--red-dark), var(--red));
+  padding: 0.8rem 1rem;
+  z-index: 1000;
+  align-items: center;
+  gap: 0.8rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+#install-banner.visible { display: flex; }
+.install-text { flex: 1; font-size: 0.85rem; font-weight: 600; }
+.install-text span { display: block; font-size: 0.7rem; opacity: 0.8; font-weight: 400; }
+#btn-install {
+  background: white;
+  color: var(--red);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#btn-dismiss {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.2rem;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative;
+  background: linear-gradient(135deg, #0A0A0F 0%, #1a0008 50%, #0A0A0F 100%);
+  padding: 2rem 1rem 1rem;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(200,16,46,0.35) 0%, transparent 70%);
+}
+.header-badge {
+  display: inline-block;
+  background: var(--red);
+  color: white;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 3px 12px;
+  border-radius: 2px;
+  margin-bottom: 0.5rem;
+  position: relative;
+}
+header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 10vw, 5rem);
+  letter-spacing: 4px;
+  line-height: 1;
+  position: relative;
+  background: linear-gradient(180deg, #fff 0%, #aaa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+header h1 span {
+  background: linear-gradient(135deg, var(--gold) 0%, #FF8C00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-sub {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+  position: relative;
+}
+
+/* ── BOTTOM NAV (Mobile) ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bnav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.2rem;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  gap: 2px;
+}
+.bnav-item.active { color: var(--red); }
+.bnav-icon { font-size: 1.2rem; line-height: 1; }
+
+/* ── MAIN ── */
+main { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+.view { display: none; }
+.view.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 3px;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--red) 0%, transparent 100%);
+}
+
+/* ── PROGRESS ── */
+.progress-bar {
+  height: 3px;
+  background: var(--surface);
+  border-radius: 2px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  border-radius: 2px;
+  transition: width 0.5s;
+}
+
+/* ── GRUPPE CARDS ── */
+.gruppen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+.gruppe-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.gruppe-header {
+  background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.gruppe-letter {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: rgba(255,255,255,0.25);
+}
+.gruppe-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: white;
+}
+.gruppe-progress-text {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.6);
+}
+
+/* ── TABELLE ── */
+.tabelle { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.tabelle thead th {
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 0.4rem 0.6rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.tabelle thead th:nth-child(2) { text-align: left; }
+.tabelle tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.tabelle tbody tr.qualifiziert { border-left: 3px solid var(--green); }
+.tabelle tbody tr.moeglich { border-left: 3px solid var(--gold); }
+.tabelle td { padding: 0.5rem 0.6rem; text-align: center; }
+.tabelle td:nth-child(2) { text-align: left; }
+.team-rank { font-family:'Bebas Neue',sans-serif; font-size:1rem; color:var(--text-muted); }
+.team-name-cell { display:flex; align-items:center; gap:0.5rem; font-weight:600; font-size:0.85rem; }
+.flag { display:inline-flex; align-items:center; justify-content:center; width:1.45em; min-width:1.45em; font-size:1.05rem; line-height:1; filter: saturate(1.1); }
+.team-with-flag { display:inline-flex; align-items:center; gap:0.42rem; min-width:0; }
+.spiel-home .team-with-flag { justify-content:flex-end; }
+.ko-team .team-with-flag { font-weight:600; }
+.pts { font-weight:700; color:var(--gold); }
+.tordiff.pos { color:var(--green); }
+.tordiff.neg { color:#ff5252; }
+
+/* ── SPIELE ── */
+.spiele-list { padding: 0.6rem 0.8rem; display:flex; flex-direction:column; gap:0.4rem; }
+.spiel-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto auto;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.5rem 0.6rem;
+}
+.spiel-row.gespielt { background: var(--surface2); }
+.spiel-home { text-align:right; font-weight:600; font-size:0.8rem; }
+.spiel-away { text-align:left; font-weight:600; font-size:0.8rem; }
+.spiel-score { display:flex; gap:3px; align-items:center; }
+.score-input {
+  width: 36px; height: 32px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--gold);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  text-align: center;
+  outline: none;
+  -webkit-appearance: none;
+}
+.score-input:focus { border-color: var(--red); }
+.score-sep { color:var(--text-muted); font-weight:700; }
+.btn-confirm {
+  background: var(--red);
+  border: none;
+  color: white;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.btn-confirm:active { background: var(--red-light); transform: scale(0.95); }
+.btn-reset-spiel {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.7rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.spiel-datum { font-size:0.65rem; color:var(--text-muted); text-align:center; margin-top:-2px; }
+
+/* ── KO ── */
+.ko-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.ko-spiel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.ko-spiel:hover { box-shadow: 0 4px 20px rgba(200,16,46,0.2); }
+.ko-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.15s;
+  min-height: 44px;
+}
+.ko-team:first-child { border-bottom: 1px solid var(--border); }
+.ko-team.winner { background: rgba(200,16,46,0.2); color: var(--gold); }
+.ko-team.tbd { color: var(--text-muted); font-style: italic; font-weight: 400; font-size:0.8rem; }
+.ko-score-box { display:flex; gap:4px; align-items:center; flex-shrink:0; }
+.ko-score-inp {
+  width: 34px; height: 30px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--gold);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  text-align: center;
+  outline: none;
+  -webkit-appearance: none;
+}
+.ko-score-inp:focus { border-color: var(--red); }
+.ko-spiel-footer {
+  background: var(--surface);
+  padding: 0.3rem 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ko-spiel-info { font-size:0.65rem; color:var(--text-muted); flex:1; }
+.ko-btn {
+  background: var(--red);
+  border: none;
+  color: white;
+  padding: 0.3rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.ko-btn:active { transform: scale(0.97); }
+
+/* ── LEGENDE ── */
+.legende {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.leg-item { display:flex; align-items:center; gap:0.4rem; }
+.leg-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.info-note {
+  background: rgba(255,215,0,0.08);
+  border: 1px solid rgba(255,215,0,0.25);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.info-note strong { color: var(--gold); }
+.action-bar { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.8rem 0 1rem; }
+.action-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.45rem 0.8rem;
+  border-radius: 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.action-btn:active { transform: scale(0.98); }
+.action-btn.warn { border-color: rgba(200,16,46,0.5); color:#ff8a8a; }
+.action-btn[disabled] { opacity:0.45; cursor:not-allowed; }
+.thirds-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem;
+  margin: 1rem 0;
+}
+.thirds-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.thirds-list { display:flex; flex-wrap:wrap; gap:0.4rem; }
+.third-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.third-pill.in { border-color: rgba(0,230,118,0.45); color: var(--green); }
+.third-pill.out { opacity: 0.55; }
+
+/* ── WELTMEISTER ── */
+.weltmeister-card {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: linear-gradient(135deg, #1a0008, #2a0010);
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  max-width: 500px;
+  margin: 2rem auto;
+  box-shadow: 0 0 60px rgba(255,215,0,0.15);
+}
+.wm-trophy { font-size: 4rem; margin-bottom: 0.5rem; }
+.wm-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  color: var(--gold);
+  letter-spacing: 4px;
+}
+.wm-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.5rem;
+  color: white;
+  margin-top: 0.3rem;
+  text-shadow: 0 0 40px var(--gold);
+  letter-spacing: 2px;
+}
+.wm-info { color: var(--text-muted); margin-top: 1rem; font-size: 0.85rem; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 80px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface2);
+  border: 1px solid var(--red);
+  border-radius: 20px;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 999;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
+
+/* ── RESET BTN ── */
+.reset-btn {
+  display: block;
+  margin: 0 auto 1rem;
+  background: transparent;
+  border: 1px solid rgba(200,16,46,0.4);
+  color: #ff6b6b;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+
+.status-board {
+  background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(200,16,46,0.08));
+  border: 1px solid rgba(255,215,0,0.18);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  margin: 0.8rem 0 1rem;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+.status-board strong { color: var(--gold); }
+.status-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap:0.5rem; margin-top:0.5rem; }
+.status-chip { background: rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:8px; padding:0.5rem; }
+.status-chip span { display:block; color:var(--text-muted); font-size:0.68rem; text-transform:uppercase; letter-spacing:1px; }
+.gruppe-card.complete { box-shadow: 0 0 0 1px rgba(0,230,118,0.25); }
+.ko-source { color: var(--text-muted); font-size: 0.68rem; margin-left: 0.35rem; font-weight:400; }
+.ko-penalty { color: var(--gold); font-size: 0.68rem; margin-left:0.35rem; font-weight:700; }
+.status-warn { color:#ffb74d; margin-top:0.45rem; font-size:0.76rem; }
+
+@media (max-width: 480px) {
+  .gruppen-grid { grid-template-columns: 1fr; }
+  .ko-grid { grid-template-columns: 1fr; }
+}
+
+/* ── SUCHE ── */
+.search-bar-wrap {
+  position: relative;
+  margin-bottom: 1rem;
+}
+.search-bar {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 1rem 0.6rem 2.4rem;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+}
+.search-bar:focus { border-color: var(--red); }
+.search-icon {
+  position: absolute;
+  left: 0.8rem; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 1rem;
+  pointer-events: none;
+}
+.search-results {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  display: none;
+}
+.search-results.open { display: block; }
+.search-result-item {
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+  transition: background 0.15s;
+}
+.search-result-item:hover { background: var(--surface); }
+.search-result-item:last-child { border-bottom: none; }
+.search-result-type {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 1px 6px;
+  margin-left: auto;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+.modal-sheet {
+  background: var(--bg2);
+  border-radius: 16px 16px 0 0;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  transform: translateY(30px);
+  transition: transform 0.3s;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.modal-overlay.open .modal-sheet {
+  transform: translateY(0);
+}
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0.8rem auto 0;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.modal-flag { font-size: 3rem; line-height: 1; }
+.modal-country-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.modal-country-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+.modal-close {
+  margin-left: auto;
+  background: var(--surface);
+  border: none;
+  color: var(--text-muted);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.modal-body { padding: 1rem; }
+
+/* ── STATS GRID ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.stat-card {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+.stat-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+}
+.stat-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 0.15rem;
+}
+.stat-value.gold { color: var(--gold); }
+.stat-value.green { color: var(--green); }
+
+/* ── HISTORY BOX ── */
+.history-box {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 0.8rem;
+  margin-bottom: 1rem;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.history-box strong { color: var(--text); }
+
+/* ── KADER ── */
+.kader-section-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin: 1rem 0 0.4rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.spieler-liste { display: flex; flex-direction: column; gap: 0.3rem; }
+.spieler-karte {
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  border: 1px solid transparent;
+}
+.spieler-karte:hover { background: var(--surface2); border-color: var(--border); }
+.spieler-nr {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  width: 1.5rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+.spieler-info { flex: 1; min-width: 0; }
+.spieler-name { font-weight: 700; font-size: 0.85rem; }
+.spieler-verein { font-size: 0.7rem; color: var(--text-muted); }
+.spieler-pos {
+  font-size: 0.65rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.pos-TW { background: rgba(255,215,0,0.15); color: var(--gold); }
+.pos-AB { background: rgba(41,121,255,0.15); color: #64b5f6; }
+.pos-MF { background: rgba(0,230,118,0.15); color: var(--green); }
+.pos-ST { background: rgba(200,16,46,0.15); color: #ff6b6b; }
+
+/* ── FAVORITEN BUTTON ── */
+.fav-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.fav-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(255,215,0,0.08); }
+
+/* ── DATEN-HINWEIS ── */
+.data-note {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ── FLAGGEN ── */
+.wm-flag-host { display:inline-flex;align-items:center;vertical-align:middle;flex-shrink:0;line-height:0; }
+
+/* ── SPIELER MODAL ── */
+#modal-spieler .modal-sheet {
+  max-height: 88dvh;
+}
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <div>📲</div>
+  <div class="install-text">
+    Als App installieren
+    <span>Zum Homescreen hinzufügen</span>
+  </div>
+  <button id="btn-install">Installieren</button>
+  <button id="btn-dismiss">✕</button>
+</div>
+
+<header>
+  <div class="header-badge">Turniersimulator</div>
+  <h1>WM <span>2026</span></h1>
+  <div class="header-sub">USA · Kanada · Mexiko</div>
+</header>
+
+<main>
+  <div id="view-gruppen" class="view active">
+    <div class="section-title">Gruppenphase</div>
+    <div class="legende">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Direkt qualifiziert (Platz 1+2)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--gold)"></div>Evtl. qualifiziert (Platz 3)</div>
+    </div>
+    <div class="info-note"><strong>Hinweis:</strong> K.-o.-Plätze werden erst nach vollständig abgeschlossenen Gruppen freigegeben. Die acht besten Gruppendritten werden nach Punkten, Tordifferenz, erzielten Toren und Gegentoren berechnet. Die Zuweisung in die K.-o.-Spiele erfolgt ohne Doppelbelegung. Kopf-an-Kopf/Fairplay/Losentscheid sind in dieser privaten Version nicht enthalten. K.-o.-Unentschieden können über Siegerauswahl nach Elfmeterschießen gelöst werden.</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-gruppen" style="width:0%"></div></div>
+    <div class="status-board" id="status-board"></div>
+    <div class="action-bar">
+      <button class="action-btn" id="btn-undo" onclick="undoLast()">↶ Letzte Eingabe zurück</button>
+      <button class="action-btn" onclick="exportTipps()">⬇ Tipps sichern</button>
+      <button class="action-btn" onclick="exportCSV()">⬇ CSV</button>
+      <button class="action-btn" onclick="runSelfTest()">✓ Selbsttest</button>
+      <button class="action-btn" onclick="document.getElementById('import-file').click()">⬆ Tipps laden</button>
+      <input id="import-file" type="file" accept="application/json" style="display:none" onchange="importTipps(this.files[0])">
+    </div>
+    <div class="thirds-box" id="thirds-box" style="display:none"><div class="thirds-title">Beste Gruppendritte</div><div class="thirds-list" id="thirds-list"></div></div>
+    <div class="gruppen-grid" id="gruppen-container"></div>
+    <br>
+    <button class="reset-btn" onclick="resetAll()">↺ Alle Ergebnisse zurücksetzen</button>
+  </div>
+
+  <div id="view-sechzehntel" class="view">
+    <div class="section-title">Sechzehntelfinale</div>
+    <div class="ko-grid" id="sechzehntel-container"></div>
+  </div>
+
+  <div id="view-achtel" class="view">
+    <div class="section-title">Achtelfinale</div>
+    <div class="ko-grid" id="achtel-container"></div>
+  </div>
+
+  <div id="view-viertel" class="view">
+    <div class="section-title">Viertelfinale</div>
+    <div class="ko-grid" id="viertel-container"></div>
+  </div>
+
+  <div id="view-halbfinale" class="view">
+    <div class="section-title">Halbfinale + Platz 3</div>
+    <div class="ko-grid" id="halbfinale-container"></div>
+  </div>
+
+  <div id="view-finale" class="view">
+    <div class="section-title">Finale</div>
+    <div class="ko-grid" id="finale-container"></div>
+    <div class="weltmeister-card" id="weltmeister-display" style="display:none">
+      <div class="wm-trophy">🏆</div>
+      <div class="wm-title">Weltmeister 2026</div>
+      <div class="wm-name" id="weltmeister-name"></div>
+      <div class="wm-info">19. Juli 2026 · MetLife Stadium · New York</div>
+    </div>
+  </div>
+</main>
+
+<!-- LÄNDER VIEW -->
+<div id="view-laender" class="view">
+  <div class="section-title">Nationen</div>
+  <div class="search-bar-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-bar" id="global-search" placeholder="Nation oder Spieler suchen…" oninput="onSearch(this.value)">
+    <div class="search-results" id="search-results"></div>
+  </div>
+  <div id="laender-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.6rem;"></div>
+</div>
+
+<!-- MODAL: LÄNDERPROFIL -->
+<div class="modal-overlay" id="modal-land" onclick="closeModal('modal-land',event)">
+  <div class="modal-sheet" id="modal-land-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-flag" id="ml-flag"></div>
+      <div style="flex:1;min-width:0">
+        <div class="modal-country-name" id="ml-name"></div>
+        <div class="modal-country-sub" id="ml-sub"></div>
+      </div>
+      <button class="fav-btn" id="ml-fav-btn" onclick="toggleFavLand()">⭐ Favorit</button>
+      <button class="modal-close" onclick="document.getElementById('modal-land').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-land-body"></div>
+  </div>
+</div>
+
+
+<!-- MODAL: SPIELERPROFIL -->
+<div class="modal-overlay" id="modal-spieler" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="modal-spieler-body"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" onclick="showView('gruppen',this)">
+    <span class="bnav-icon">⚽</span>Gruppen
+  </button>
+  <button class="bnav-item" onclick="showView('sechzehntel',this)">
+    <span class="bnav-icon">32</span>1/16
+  </button>
+  <button class="bnav-item" onclick="showView('achtel',this)">
+    <span class="bnav-icon">16</span>AF
+  </button>
+  <button class="bnav-item" onclick="showView('viertel',this)">
+    <span class="bnav-icon">8</span>VF
+  </button>
+  <button class="bnav-item" onclick="showView('halbfinale',this)">
+    <span class="bnav-icon">4</span>HF
+  </button>
+  <button class="bnav-item" onclick="showView('finale',this)">
+    <span class="bnav-icon">🥇</span>Final
+  </button>
+  <button class="bnav-item" onclick="showView('laender',this)">
+    <span class="bnav-icon">🌍</span>Nationen
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+// ── STATISCHE SVG-FLAGGEN ──
+const WM_FLAGS = {"Mexiko": "<svg viewBox='0 0 3 2'><rect width='1' height='2' fill='#006847'/><rect width='1' height='2' x='1' fill='#fff'/><rect width='1' height='2' x='2' fill='#CE1126'/></svg>", "Südkorea": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#fff'/><circle cx='1.5' cy='1' r='0.55' fill='#CD2E3A'/><path d='M1.5 0.45a0.55 0.55 0 0 1 0 1.1' fill='#003478'/></svg>", "Tschechien": "<svg viewBox='0 0 3 2'><rect width='3' height='1' fill='#fff'/><rect width='3' height='1' y='1' fill='#D7141A'/><polygon points='0,0 1.2,1 0,2' fill='#11457E'/></svg>", "Südafrika": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#007A4D'/><rect width='3' height='0.5' fill='#DE3831'/><rect width='3' height='0.5' y='1.5' fill='#002395'/><polygon points='0,0 0,2 1.2,1' fill='#000'/><polygon points='0,0.15 0,1.85 1.0,1' fill='#FFB81C'/><polygon points='0,0.35 0,1.65 0.8,1' fill='#fff'/></svg>", "Schweiz": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#FF0000'/><rect width='0.6' height='1.4' x='1.2' y='0.3' fill='#fff'/><rect width='1.4' height='0.6' x='0.8' y='0.7' fill='#fff'/></svg>", "Kanada": "<svg viewBox='0 0 3 2'><rect width='0.75' height='2' fill='#FF0000'/><rect width='1.5' height='2' x='0.75' fill='#fff'/><rect width='0.75' height='2' x='2.25' fill='#FF0000'/><text x='1.5' y='1.4' font-size='0.9' text-anchor='middle' fill='#FF0000'>🍁</text></svg>", "Katar": "<svg viewBox='0 0 3 2'><rect width='0.8' height='2' fill='#fff'/><rect width='2.2' height='2' x='0.8' fill='#8D1B3D'/><path d='M0.8,0.22 L1.2,0.44 L0.8,0.67 L1.2,0.89 L0.8,1.11 L1.2,1.33 L0.8,1.56 L1.2,1.78 L0.8,2' fill='none' stroke='#fff' stroke-width='0.08'/></svg>", "Bosnien-H.": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#002395'/><polygon points='0.8,0 2.2,2 2.2,0' fill='#FFCE00'/><circle cx='0.95' cy='0.2' r='0.1' fill='#fff'/><circle cx='1.22' cy='0.6' r='0.1' fill='#fff'/><circle cx='1.49' cy='1.0' r='0.1' fill='#fff'/><circle cx='1.76' cy='1.4' r='0.1' fill='#fff'/><circle cx='2.03' cy='1.8' r='0.1' fill='#fff'/></svg>", "Brasilien": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#009C3B'/><polygon points='1.5,0.15 2.85,1 1.5,1.85 0.15,1' fill='#FEDF00'/><circle cx='1.5' cy='1' r='0.42' fill='#002776'/></svg>", "Marokko": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#C1272D'/><path d='M1.5,0.55 L1.62,0.9 L1.98,0.9 L1.69,1.11 L1.8,1.46 L1.5,1.25 L1.2,1.46 L1.31,1.11 L1.02,0.9 L1.38,0.9 Z' fill='none' stroke='#006233' stroke-width='0.06'/></svg>", "Schottland": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#003399'/><line x1='0' y1='0' x2='3' y2='2' stroke='#fff' stroke-width='0.4'/><line x1='3' y1='0' x2='0' y2='2' stroke='#fff' stroke-width='0.4'/></svg>", "Haiti": "<svg viewBox='0 0 3 2'><rect width='3' height='1' fill='#00209F'/><rect width='3' height='1' y='1' fill='#D21034'/><rect width='0.8' height='0.6' x='1.1' y='0.7' fill='#fff'/></svg>", "USA": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#fff'/><rect width='3' height='0.154' fill='#B22234'/><rect width='3' height='0.154' y='0.308' fill='#B22234'/><rect width='3' height='0.154' y='0.615' fill='#B22234'/><rect width='3' height='0.154' y='0.923' fill='#B22234'/><rect width='3' height='0.154' y='1.231' fill='#B22234'/><rect width='3' height='0.154' y='1.538' fill='#B22234'/><rect width='3' height='0.154' y='1.846' fill='#B22234'/><rect width='1.2' height='1.077' fill='#3C3B6E'/></svg>", "Paraguay": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#D52B1E'/><rect width='3' height='0.667' y='0.667' fill='#fff'/><rect width='3' height='0.667' y='1.333' fill='#009BDE'/><circle cx='1.5' cy='1' r='0.22' fill='#009BDE'/><circle cx='1.5' cy='1' r='0.18' fill='#fff'/></svg>", "Australien": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#00008B'/><line x1='0' y1='0' x2='1.2' y2='0.9' stroke='#fff' stroke-width='0.25'/><line x1='1.2' y1='0' x2='0' y2='0.9' stroke='#fff' stroke-width='0.25'/><line x1='0' y1='0' x2='1.2' y2='0.9' stroke='#CC0001' stroke-width='0.1'/><line x1='1.2' y1='0' x2='0' y2='0.9' stroke='#CC0001' stroke-width='0.1'/><line x1='0.6' y1='0' x2='0.6' y2='0.9' stroke='#fff' stroke-width='0.2'/><line x1='0' y1='0.45' x2='1.2' y2='0.45' stroke='#fff' stroke-width='0.2'/><circle cx='2.2' cy='0.5' r='0.12' fill='#fff'/><circle cx='2.6' cy='0.8' r='0.12' fill='#fff'/><circle cx='2.4' cy='1.3' r='0.12' fill='#fff'/><circle cx='2.0' cy='1.4' r='0.12' fill='#fff'/></svg>", "Türkei": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#E30A17'/><circle cx='1.1' cy='1' r='0.5' fill='#fff'/><circle cx='1.3' cy='1' r='0.4' fill='#E30A17'/><polygon points='1.85,1 2.05,0.72 2.25,1 2.05,1.28' fill='#fff'/><circle cx='2.05' cy='1' r='0.12' fill='#fff'/></svg>", "Deutschland": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#000'/><rect width='3' height='0.667' y='0.667' fill='#DD0000'/><rect width='3' height='0.667' y='1.333' fill='#FFCE00'/></svg>", "Elfenbeinküste": "<svg viewBox='0 0 3 2'><rect width='1' height='2' fill='#F77F00'/><rect width='1' height='2' x='1' fill='#fff'/><rect width='1' height='2' x='2' fill='#009A44'/></svg>", "Ecuador": "<svg viewBox='0 0 3 2'><rect width='3' height='1' fill='#FFD100'/><rect width='3' height='0.5' y='1' fill='#003DA5'/><rect width='3' height='0.5' y='1.5' fill='#C8102E'/></svg>", "Curaçao": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#012F7B'/><rect width='3' height='0.35' y='1.4' fill='#F9E814'/><circle cx='0.6' cy='0.7' r='0.18' fill='#fff'/><circle cx='1.0' cy='0.4' r='0.13' fill='#fff'/></svg>", "Niederlande": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#AE1C28'/><rect width='3' height='0.667' y='0.667' fill='#fff'/><rect width='3' height='0.667' y='1.333' fill='#21468B'/></svg>", "Japan": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#fff'/><circle cx='1.5' cy='1' r='0.6' fill='#BC002D'/></svg>", "Tunesien": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#E70013'/><circle cx='1.5' cy='1' r='0.6' fill='#fff'/><circle cx='1.45' cy='1' r='0.48' fill='#E70013'/><polygon points='1.72,1 1.88,0.78 1.88,1.22' fill='#fff'/></svg>", "Schweden": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#006AA7'/><rect width='3' height='0.4' y='0.8' fill='#FECC02'/><rect width='0.4' height='2' x='1.0' fill='#FECC02'/></svg>", "Belgien": "<svg viewBox='0 0 3 2'><rect width='1' height='2' fill='#000'/><rect width='1' height='2' x='1' fill='#FAE042'/><rect width='1' height='2' x='2' fill='#EF3340'/></svg>", "Ägypten": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#CE1126'/><rect width='3' height='0.667' y='0.667' fill='#fff'/><rect width='3' height='0.667' y='1.333' fill='#000'/><rect width='0.5' height='0.4' x='1.25' y='0.8' fill='#C09300'/></svg>", "Iran": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#239F40'/><rect width='3' height='0.667' y='0.667' fill='#fff'/><rect width='3' height='0.667' y='1.333' fill='#DA0000'/></svg>", "Neuseeland": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#00247D'/><line x1='0' y1='0' x2='1.2' y2='0.9' stroke='#fff' stroke-width='0.25'/><line x1='1.2' y1='0' x2='0' y2='0.9' stroke='#fff' stroke-width='0.25'/><line x1='0' y1='0' x2='1.2' y2='0.9' stroke='#CC142B' stroke-width='0.1'/><line x1='1.2' y1='0' x2='0' y2='0.9' stroke='#CC142B' stroke-width='0.1'/><line x1='0.6' y1='0' x2='0.6' y2='0.9' stroke='#fff' stroke-width='0.2'/><line x1='0' y1='0.45' x2='1.2' y2='0.45' stroke='#fff' stroke-width='0.2'/><circle cx='2.2' cy='0.35' r='0.13' fill='#CC142B' stroke='#fff' stroke-width='0.04'/><circle cx='2.6' cy='0.7' r='0.13' fill='#CC142B' stroke='#fff' stroke-width='0.04'/><circle cx='2.4' cy='1.2' r='0.13' fill='#CC142B' stroke='#fff' stroke-width='0.04'/><circle cx='2.0' cy='1.35' r='0.13' fill='#CC142B' stroke='#fff' stroke-width='0.04'/></svg>", "Spanien": "<svg viewBox='0 0 3 2'><rect width='3' height='0.5' fill='#AA151B'/><rect width='3' height='1' y='0.5' fill='#F1BF00'/><rect width='3' height='0.5' y='1.5' fill='#AA151B'/></svg>", "Uruguay": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#fff'/><rect width='3' height='0.222' y='0.222' fill='#75AADB'/><rect width='3' height='0.222' y='0.667' fill='#75AADB'/><rect width='3' height='0.222' y='1.111' fill='#75AADB'/><rect width='3' height='0.222' y='1.556' fill='#75AADB'/><rect width='1.0' height='1.0' fill='#fff'/><circle cx='0.5' cy='0.5' r='0.3' fill='#FFD700'/></svg>", "Saudi-Arab.": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#006C35'/><rect width='3' height='0.25' y='1.75' fill='#fff'/><rect width='3' height='0.15' y='1.75' fill='#006C35'/></svg>", "Kap Verde": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#003893'/><rect width='3' height='0.35' y='1.0' fill='#CF2027'/><rect width='3' height='0.1' y='0.9' fill='#fff'/><rect width='3' height='0.1' y='1.35' fill='#fff'/></svg>", "Frankreich": "<svg viewBox='0 0 3 2'><rect width='1' height='2' fill='#002395'/><rect width='1' height='2' x='1' fill='#fff'/><rect width='1' height='2' x='2' fill='#ED2939'/></svg>", "Norwegen": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#EF2B2D'/><rect width='3' height='0.4' y='0.8' fill='#fff'/><rect width='0.4' height='2' x='0.9' fill='#fff'/><rect width='3' height='0.25' y='0.875' fill='#002868'/><rect width='0.25' height='2' x='0.975' fill='#002868'/></svg>", "Senegal": "<svg viewBox='0 0 3 2'><rect width='1' height='2' fill='#00853F'/><rect width='1' height='2' x='1' fill='#FDEF42'/><rect width='1' height='2' x='2' fill='#E31B23'/><polygon points='1.5,0.6 1.6,0.9 1.9,0.9 1.65,1.1 1.75,1.4 1.5,1.2 1.25,1.4 1.35,1.1 1.1,0.9 1.4,0.9' fill='#00853F'/></svg>", "Irak": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#CE1126'/><rect width='3' height='0.667' y='0.667' fill='#fff'/><rect width='3' height='0.667' y='1.333' fill='#000'/></svg>", "Argentinien": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#74ACDF'/><rect width='3' height='0.667' y='0.667' fill='#fff'/><rect width='3' height='0.667' y='1.333' fill='#74ACDF'/><circle cx='1.5' cy='1' r='0.28' fill='#F6B40E'/><circle cx='1.5' cy='1' r='0.18' fill='#843511'/></svg>", "Österreich": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#EF3340'/><rect width='3' height='0.667' y='0.667' fill='#fff'/><rect width='3' height='0.667' y='1.333' fill='#EF3340'/></svg>", "Algerien": "<svg viewBox='0 0 3 2'><rect width='1.5' height='2' fill='#006233'/><rect width='1.5' height='2' x='1.5' fill='#fff'/><circle cx='1.55' cy='1' r='0.44' fill='#fff'/><circle cx='1.65' cy='1' r='0.36' fill='#006233'/><polygon points='1.9,1 2.05,0.78 2.2,1 2.05,1.22' fill='#D21034'/></svg>", "Jordanien": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#007A3D'/><rect width='3' height='0.667' y='0.667' fill='#fff'/><rect width='3' height='0.667' y='1.333' fill='#000'/><polygon points='0,0 0,2 1.2,1' fill='#CE1126'/><polygon points='0.35,0.85 0.45,1.15 0.6,0.85 0.45,0.95' fill='#fff'/></svg>", "Portugal": "<svg viewBox='0 0 3 2'><rect width='1.2' height='2' fill='#006600'/><rect width='1.8' height='2' x='1.2' fill='#FF0000'/><circle cx='1.2' cy='1' r='0.4' fill='#FFD700'/><circle cx='1.2' cy='1' r='0.28' fill='#003399'/></svg>", "Kolumbien": "<svg viewBox='0 0 3 2'><rect width='3' height='1' fill='#FCD116'/><rect width='3' height='0.5' y='1' fill='#003087'/><rect width='3' height='0.5' y='1.5' fill='#CE1126'/></svg>", "Usbekistan": "<svg viewBox='0 0 3 2'><rect width='3' height='0.6' fill='#1EB53A'/><rect width='3' height='0.12' y='0.6' fill='#fff'/><rect width='3' height='0.56' y='0.72' fill='#fff'/><rect width='3' height='0.12' y='1.28' fill='#fff'/><rect width='3' height='0.6' y='1.4' fill='#CE1126'/></svg>", "DR Kongo": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#007FFF'/><line x1='0' y1='2' x2='3' y2='0' stroke='#F7D618' stroke-width='0.45'/><rect width='3' height='0.4' fill='#CE1021'/><rect width='3' height='0.4' y='1.6' fill='#CE1021'/></svg>", "England": "<svg viewBox='0 0 3 2'><rect width='3' height='2' fill='#fff'/><rect width='3' height='0.4' y='0.8' fill='#CF142B'/><rect width='0.4' height='2' x='1.3' fill='#CF142B'/></svg>", "Kroatien": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#FF0000'/><rect width='3' height='0.667' y='0.667' fill='#fff'/><rect width='3' height='0.667' y='1.333' fill='#0000CD'/><rect width='0.18' height='0.18' x='1.11' y='0.64' fill='#CE2028'/><rect width='0.18' height='0.18' x='1.29' y='0.64' fill='#fff'/><rect width='0.18' height='0.18' x='1.47' y='0.64' fill='#CE2028'/><rect width='0.18' height='0.18' x='1.11' y='0.82' fill='#fff'/><rect width='0.18' height='0.18' x='1.29' y='0.82' fill='#CE2028'/><rect width='0.18' height='0.18' x='1.47' y='0.82' fill='#fff'/></svg>", "Ghana": "<svg viewBox='0 0 3 2'><rect width='3' height='0.667' fill='#006B3F'/><rect width='3' height='0.667' y='0.667' fill='#FCD116'/><rect width='3' height='0.667' y='1.333' fill='#EF3340'/><polygon points='1.5,0.6 1.62,0.95 1.97,0.95 1.68,1.16 1.8,1.51 1.5,1.3 1.2,1.51 1.32,1.16 1.03,0.95 1.38,0.95' fill='#000'/></svg>", "Panama": "<svg viewBox='0 0 3 2'><rect width='1.5' height='1' fill='#fff'/><rect width='1.5' height='1' x='1.5' fill='#DA121A'/><rect width='1.5' height='1' y='1' fill='#0B3EA8'/><rect width='1.5' height='1' x='1.5' y='1' fill='#fff'/><circle cx='0.75' cy='0.5' r='0.28' fill='#0B3EA8'/><circle cx='2.25' cy='1.5' r='0.28' fill='#DA121A'/></svg>"};
+
+function wmFlag(name, w, h) {
+  var svg = WM_FLAGS[name];
+  if (!svg) return null;
+  var el = document.createElement('span');
+  el.style.cssText = 'display:inline-block;width:' + w + 'px;height:' + h + 'px;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.4);flex-shrink:0;vertical-align:middle;line-height:0;';
+  el.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block" viewBox="0 0 3 2">' + svg.replace(/<svg[^>]*>/, '').replace('</svg>', '') + '</svg>';
+  return el;
+}
+
+// ── DATEN ──────────────────────────────────────────
+const GRUPPEN = {
+  A:{teams:["Mexiko","Südkorea","Tschechien","Südafrika"],spiele:[
+    {id:"A1",heim:"Mexiko",gast:"Südafrika",datum:"11.06.",ort:"Mexiko-Stadt"},
+    {id:"A2",heim:"Südkorea",gast:"Tschechien",datum:"12.06.",ort:"Guadalajara"},
+    {id:"A3",heim:"Mexiko",gast:"Südkorea",datum:"19.06.",ort:"Guadalajara"},
+    {id:"A4",heim:"Tschechien",gast:"Südafrika",datum:"18.06.",ort:"Atlanta"},
+    {id:"A5",heim:"Tschechien",gast:"Mexiko",datum:"25.06.",ort:"Mexiko-Stadt"},
+    {id:"A6",heim:"Südafrika",gast:"Südkorea",datum:"25.06.",ort:"Monterrey"},
+  ]},
+  B:{teams:["Schweiz","Kanada","Katar","Bosnien-H."],spiele:[
+    {id:"B1",heim:"Kanada",gast:"Bosnien-H.",datum:"12.06.",ort:"Toronto"},
+    {id:"B2",heim:"Katar",gast:"Schweiz",datum:"13.06.",ort:"San Francisco"},
+    {id:"B3",heim:"Kanada",gast:"Katar",datum:"19.06.",ort:"Vancouver"},
+    {id:"B4",heim:"Schweiz",gast:"Bosnien-H.",datum:"18.06.",ort:"Los Angeles"},
+    {id:"B5",heim:"Schweiz",gast:"Kanada",datum:"24.06.",ort:"Vancouver"},
+    {id:"B6",heim:"Bosnien-H.",gast:"Katar",datum:"24.06.",ort:"Seattle"},
+  ]},
+  C:{teams:["Brasilien","Marokko","Schottland","Haiti"],spiele:[
+    {id:"C1",heim:"Brasilien",gast:"Marokko",datum:"14.06.",ort:"New York"},
+    {id:"C2",heim:"Haiti",gast:"Schottland",datum:"14.06.",ort:"Boston"},
+    {id:"C3",heim:"Brasilien",gast:"Haiti",datum:"20.06.",ort:"Philadelphia"},
+    {id:"C4",heim:"Schottland",gast:"Marokko",datum:"20.06.",ort:"Boston"},
+    {id:"C5",heim:"Schottland",gast:"Brasilien",datum:"25.06.",ort:"Miami"},
+    {id:"C6",heim:"Marokko",gast:"Haiti",datum:"25.06.",ort:"Atlanta"},
+  ]},
+  D:{teams:["USA","Paraguay","Australien","Türkei"],spiele:[
+    {id:"D1",heim:"USA",gast:"Paraguay",datum:"13.06.",ort:"Los Angeles"},
+    {id:"D2",heim:"Australien",gast:"Türkei",datum:"14.06.",ort:"Vancouver"},
+    {id:"D3",heim:"USA",gast:"Australien",datum:"19.06.",ort:"Seattle"},
+    {id:"D4",heim:"Türkei",gast:"Paraguay",datum:"20.06.",ort:"San Francisco"},
+    {id:"D5",heim:"Türkei",gast:"USA",datum:"26.06.",ort:"Los Angeles"},
+    {id:"D6",heim:"Paraguay",gast:"Australien",datum:"26.06.",ort:"San Francisco"},
+  ]},
+  E:{teams:["Deutschland","Elfenbeinküste","Ecuador","Curaçao"],spiele:[
+    {id:"E1",heim:"Deutschland",gast:"Curaçao",datum:"14.06.",ort:"Houston"},
+    {id:"E2",heim:"Elfenbeinküste",gast:"Ecuador",datum:"15.06.",ort:"Philadelphia"},
+    {id:"E3",heim:"Deutschland",gast:"Elfenbeinküste",datum:"20.06.",ort:"Toronto"},
+    {id:"E4",heim:"Ecuador",gast:"Curaçao",datum:"21.06.",ort:"Kansas City"},
+    {id:"E5",heim:"Ecuador",gast:"Deutschland",datum:"25.06.",ort:"New York"},
+    {id:"E6",heim:"Curaçao",gast:"Elfenbeinküste",datum:"25.06.",ort:"Miami"},
+  ]},
+  F:{teams:["Niederlande","Japan","Tunesien","Schweden"],spiele:[
+    {id:"F1",heim:"Niederlande",gast:"Japan",datum:"13.06.",ort:"–"},
+    {id:"F2",heim:"Tunesien",gast:"Schweden",datum:"13.06.",ort:"–"},
+    {id:"F3",heim:"Niederlande",gast:"Tunesien",datum:"22.06.",ort:"–"},
+    {id:"F4",heim:"Japan",gast:"Schweden",datum:"22.06.",ort:"–"},
+    {id:"F5",heim:"Schweden",gast:"Niederlande",datum:"27.06.",ort:"–"},
+    {id:"F6",heim:"Japan",gast:"Tunesien",datum:"27.06.",ort:"–"},
+  ]},
+  G:{teams:["Belgien","Ägypten","Iran","Neuseeland"],spiele:[
+    {id:"G1",heim:"Belgien",gast:"Ägypten",datum:"15.06.",ort:"–"},
+    {id:"G2",heim:"Iran",gast:"Neuseeland",datum:"16.06.",ort:"–"},
+    {id:"G3",heim:"Belgien",gast:"Iran",datum:"23.06.",ort:"–"},
+    {id:"G4",heim:"Neuseeland",gast:"Ägypten",datum:"24.06.",ort:"–"},
+    {id:"G5",heim:"Neuseeland",gast:"Belgien",datum:"28.06.",ort:"–"},
+    {id:"G6",heim:"Ägypten",gast:"Iran",datum:"28.06.",ort:"–"},
+  ]},
+  H:{teams:["Spanien","Uruguay","Saudi-Arab.","Kap Verde"],spiele:[
+    {id:"H1",heim:"Spanien",gast:"Uruguay",datum:"15.06.",ort:"–"},
+    {id:"H2",heim:"Saudi-Arab.",gast:"Kap Verde",datum:"15.06.",ort:"–"},
+    {id:"H3",heim:"Spanien",gast:"Saudi-Arab.",datum:"24.06.",ort:"–"},
+    {id:"H4",heim:"Uruguay",gast:"Kap Verde",datum:"24.06.",ort:"–"},
+    {id:"H5",heim:"Kap Verde",gast:"Spanien",datum:"28.06.",ort:"–"},
+    {id:"H6",heim:"Uruguay",gast:"Saudi-Arab.",datum:"28.06.",ort:"–"},
+  ]},
+  I:{teams:["Frankreich","Norwegen","Senegal","Irak"],spiele:[
+    {id:"I1",heim:"Frankreich",gast:"Senegal",datum:"16.06.",ort:"–"},
+    {id:"I2",heim:"Irak",gast:"Norwegen",datum:"17.06.",ort:"–"},
+    {id:"I3",heim:"Frankreich",gast:"Irak",datum:"23.06.",ort:"–"},
+    {id:"I4",heim:"Norwegen",gast:"Senegal",datum:"23.06.",ort:"–"},
+    {id:"I5",heim:"Senegal",gast:"Irak",datum:"28.06.",ort:"–"},
+    {id:"I6",heim:"Norwegen",gast:"Frankreich",datum:"28.06.",ort:"–"},
+  ]},
+  J:{teams:["Argentinien","Österreich","Algerien","Jordanien"],spiele:[
+    {id:"J1",heim:"Argentinien",gast:"Algerien",datum:"16.06.",ort:"–"},
+    {id:"J2",heim:"Österreich",gast:"Jordanien",datum:"17.06.",ort:"–"},
+    {id:"J3",heim:"Argentinien",gast:"Österreich",datum:"23.06.",ort:"–"},
+    {id:"J4",heim:"Jordanien",gast:"Algerien",datum:"24.06.",ort:"–"},
+    {id:"J5",heim:"Algerien",gast:"Österreich",datum:"28.06.",ort:"–"},
+    {id:"J6",heim:"Jordanien",gast:"Argentinien",datum:"28.06.",ort:"–"},
+  ]},
+  K:{teams:["Portugal","Kolumbien","Usbekistan","DR Kongo"],spiele:[
+    {id:"K1",heim:"Portugal",gast:"Usbekistan",datum:"17.06.",ort:"–"},
+    {id:"K2",heim:"Kolumbien",gast:"DR Kongo",datum:"17.06.",ort:"–"},
+    {id:"K3",heim:"Portugal",gast:"Kolumbien",datum:"24.06.",ort:"–"},
+    {id:"K4",heim:"DR Kongo",gast:"Usbekistan",datum:"25.06.",ort:"–"},
+    {id:"K5",heim:"Usbekistan",gast:"Kolumbien",datum:"29.06.",ort:"–"},
+    {id:"K6",heim:"DR Kongo",gast:"Portugal",datum:"29.06.",ort:"–"},
+  ]},
+  L:{teams:["England","Kroatien","Ghana","Panama"],spiele:[
+    {id:"L1",heim:"England",gast:"Kroatien",datum:"17.06.",ort:"Dallas"},
+    {id:"L2",heim:"Ghana",gast:"Panama",datum:"18.06.",ort:"–"},
+    {id:"L3",heim:"England",gast:"Ghana",datum:"25.06.",ort:"–"},
+    {id:"L4",heim:"Panama",gast:"Kroatien",datum:"26.06.",ort:"–"},
+    {id:"L5",heim:"Panama",gast:"England",datum:"29.06.",ort:"–"},
+    {id:"L6",heim:"Kroatien",gast:"Ghana",datum:"29.06.",ort:"–"},
+  ]},
+};
+
+const KO = {
+  sechzehntel:[
+    {id:"S1", datum:"28.06.",ort:"Los Angeles", h:"2A",g:"2B"},
+    {id:"S2", datum:"29.06.",ort:"Boston",       h:"1C",g:"2F"},
+    {id:"S3", datum:"29.06.",ort:"Dallas",        h:"1E",g:"3ABCDF"},
+    {id:"S4", datum:"30.06.",ort:"Monterrey",     h:"1F",g:"2C"},
+    {id:"S5", datum:"30.06.",ort:"New York",      h:"2E",g:"2I"},
+    {id:"S6", datum:"30.06.",ort:"Seattle",       h:"1I",g:"3CDFGH"},
+    {id:"S7", datum:"01.07.",ort:"Mexico City",   h:"1A",g:"3CEFHI"},
+    {id:"S8", datum:"01.07.",ort:"Atlanta",       h:"1L",g:"3EHIJK"},
+    {id:"S9", datum:"01.07.",ort:"Kansas City",   h:"1G",g:"3AEHIJ"},
+    {id:"S10",datum:"03.07.",ort:"Toronto",       h:"2K",g:"2L"},
+    {id:"S11",datum:"02.07.",ort:"Los Angeles",   h:"1H",g:"2J"},
+    {id:"S12",datum:"02.07.",ort:"Houston",       h:"1D",g:"3BEFIJ"},
+    {id:"S13",datum:"03.07.",ort:"Miami",         h:"1J",g:"2H"},
+    {id:"S14",datum:"03.07.",ort:"Dallas",        h:"2D",g:"2G"},
+    {id:"S15",datum:"03.07.",ort:"Vancouver",     h:"1B",g:"3EFGIJ"},
+    {id:"S16",datum:"04.07.",ort:"Kansas City",   h:"1K",g:"3DEIJL"},
+  ],
+  achtel:[
+    {id:"AF1",datum:"04.07.",ort:"Boston",      h:"WS1", g:"WS2"},
+    {id:"AF2",datum:"04.07.",ort:"Los Angeles", h:"WS3", g:"WS4"},
+    {id:"AF3",datum:"05.07.",ort:"Houston",     h:"WS5", g:"WS6"},
+    {id:"AF4",datum:"06.07.",ort:"Toronto",     h:"WS7", g:"WS8"},
+    {id:"AF5",datum:"05.07.",ort:"Dallas",      h:"WS9", g:"WS10"},
+    {id:"AF6",datum:"06.07.",ort:"Los Angeles", h:"WS11",g:"WS12"},
+    {id:"AF7",datum:"07.07.",ort:"Miami",       h:"WS13",g:"WS14"},
+    {id:"AF8",datum:"07.07.",ort:"Vancouver",   h:"WS15",g:"WS16"},
+  ],
+  viertel:[
+    {id:"VF1",datum:"09.07.",ort:"Boston",      h:"WAF1",g:"WAF2"},
+    {id:"VF2",datum:"10.07.",ort:"Los Angeles", h:"WAF3",g:"WAF4"},
+    {id:"VF3",datum:"11.07.",ort:"Miami",       h:"WAF5",g:"WAF6"},
+    {id:"VF4",datum:"12.07.",ort:"Kansas City", h:"WAF7",g:"WAF8"},
+  ],
+  halbfinale:[
+    {id:"HF1",datum:"14.07.",ort:"Dallas",      h:"WVF1",g:"WVF2"},
+    {id:"HF2",datum:"15.07.",ort:"Miami",       h:"WVF3",g:"WVF4"},
+    {id:"P3", datum:"18.07.",ort:"Hard Rock Stadium, Miami", h:"LHF1",g:"LHF2",platz3:true},
+  ],
+  finale:[
+    {id:"FIN",datum:"19.07.",ort:"MetLife Stadium, New York",h:"WHF1",g:"WHF2"},
+  ]
+};
+
+const TEAM_FLAGS = {
+  "Mexiko":"🇲🇽", "Südkorea":"🇰🇷", "Tschechien":"🇨🇿", "Südafrika":"🇿🇦",
+  "Schweiz":"🇨🇭", "Kanada":"🇨🇦", "Katar":"🇶🇦", "Bosnien-H.":"🇧🇦",
+  "Brasilien":"🇧🇷", "Marokko":"🇲🇦", "Schottland":"🏴", "Haiti":"🇭🇹",
+  "USA":"🇺🇸", "Paraguay":"🇵🇾", "Australien":"🇦🇺", "Türkei":"🇹🇷",
+  "Deutschland":"🇩🇪", "Elfenbeinküste":"🇨🇮", "Ecuador":"🇪🇨", "Curaçao":"🇨🇼",
+  "Niederlande":"🇳🇱", "Japan":"🇯🇵", "Tunesien":"🇹🇳", "Schweden":"🇸🇪",
+  "Belgien":"🇧🇪", "Ägypten":"🇪🇬", "Iran":"🇮🇷", "Neuseeland":"🇳🇿",
+  "Spanien":"🇪🇸", "Uruguay":"🇺🇾", "Saudi-Arab.":"🇸🇦", "Kap Verde":"🇨🇻",
+  "Frankreich":"🇫🇷", "Norwegen":"🇳🇴", "Senegal":"🇸🇳", "Irak":"🇮🇶",
+  "Argentinien":"🇦🇷", "Österreich":"🇦🇹", "Algerien":"🇩🇿", "Jordanien":"🇯🇴",
+  "Portugal":"🇵🇹", "Kolumbien":"🇨🇴", "Usbekistan":"🇺🇿", "DR Kongo":"🇨🇩",
+  "England":"🏴", "Kroatien":"🇭🇷", "Ghana":"🇬🇭", "Panama":"🇵🇦"
+};
+
+// ── STATE ─────────────────────────────────────────
+let state = { erg:{}, koW:{}, koL:{}, history:[], version:7 };
+
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+}
+
+function teamHTML(name) {
+  var safeName = esc(name);
+  var svg = WM_FLAGS[name];
+  if (svg) {
+    var wrap = '<span style="display:inline-block;width:32px;height:21px;border-radius:2px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.4);flex-shrink:0;vertical-align:middle;line-height:0;margin-right:4px" data-flagname="'+safeName+'"></span>';
+    return '<span class="team-with-flag">'+wrap+'<span>'+safeName+'</span></span>';
+  }
+  var flag = TEAM_FLAGS[name] || '🏳';
+  return '<span class="team-with-flag"><span class="flag">'+esc(flag)+'</span><span>'+safeName+'</span></span>';
+}
+
+function allGroupGamesDone() {
+  return Object.values(GRUPPEN).every(g => g.spiele.every(sp => !!state.erg[sp.id]));
+}
+
+function normalizeState() {
+  state = state || {};
+  state.erg = state.erg || {};
+  state.koW = state.koW || {};
+  state.koL = state.koL || {};
+  state.history = state.history || [];
+  state.version = 7;
+}
+
+function snapshot() {
+  normalizeState();
+  state.history.push(JSON.stringify({erg:state.erg, koW:state.koW, koL:state.koL}));
+  if(state.history.length > 25) state.history.shift();
+}
+
+function updateUndoButton() {
+  const b=document.getElementById('btn-undo');
+  if(b) b.disabled = !(state.history && state.history.length);
+}
+
+function save() {
+  normalizeState();
+  try { localStorage.setItem('wm26',JSON.stringify(state)); } catch(e){}
+  updateUndoButton();
+}
+function load() {
+  try { const s=localStorage.getItem('wm26'); if(s) state=JSON.parse(s); } catch(e){}
+  normalizeState();
+  updateUndoButton();
+}
+
+// ── GRUPPENBERECHNUNG ─────────────────────────────
+function gruppenTabelle(key) {
+  const g = GRUPPEN[key];
+  const st = {};
+  g.teams.forEach(t => st[t]={sp:0,g:0,u:0,n:0,tf:0,tg:0,pk:0});
+  g.spiele.forEach(sp => {
+    const e = state.erg[sp.id];
+    if(!e) return;
+    const h=sp.heim,a=sp.gast,hg=e.h,ag=e.g;
+    st[h].sp++; st[a].sp++;
+    st[h].tf+=hg; st[h].tg+=ag;
+    st[a].tf+=ag; st[a].tg+=hg;
+    if(hg>ag){st[h].g++;st[h].pk+=3;st[a].n++;}
+    else if(ag>hg){st[a].g++;st[a].pk+=3;st[h].n++;}
+    else{st[h].u++;st[h].pk++;st[a].u++;st[a].pk++;}
+  });
+  return g.teams.map(t=>({name:t,...st[t],td:st[t].tf-st[t].tg}))
+    .sort((a,b)=>b.pk-a.pk||b.td-a.td||b.tf-a.tf||a.name.localeCompare(b.name));
+}
+
+function gruppeAbgeschlossen(key) {
+  return GRUPPEN[key].spiele.every(sp => !!state.erg[sp.id]);
+}
+
+function gruppenPlatz(key,platz) {
+  if(!gruppeAbgeschlossen(key)) return null;
+  const tab=gruppenTabelle(key);
+  return tab[platz-1] ? tab[platz-1].name : null;
+}
+
+function besteDritte() {
+  const dritte=[];
+  Object.keys(GRUPPEN).forEach(key=>{
+    if(!gruppeAbgeschlossen(key)) return;
+    const tab=gruppenTabelle(key);
+    if(tab[2]) dritte.push({...tab[2], gruppe:key});
+  });
+  return dritte.sort((a,b)=>
+    b.pk-a.pk || b.td-a.td || b.tf-a.tf || a.tg-b.tg || a.name.localeCompare(b.name)
+  ).map((t,i)=>({...t, qualifiziert:i<8}));
+}
+
+const DRITTEN_SLOTS = {
+  S3:'ABCDF', S6:'CDFGH', S7:'CEFHI', S8:'EHIJK',
+  S9:'AEHIJ', S12:'BEFIJ', S15:'EFGIJ', S16:'DEIJL'
+};
+
+function thirdAllocation() {
+  const top = besteDritte().filter(t=>t.qualifiziert);
+  if(top.length < 8) return {};
+  const slots = Object.entries(DRITTEN_SLOTS).map(([id,allowed])=>({id,allowed:allowed.split('')}))
+    .sort((a,b)=>a.allowed.length-b.allowed.length || a.id.localeCompare(b.id));
+  const byGroup = Object.fromEntries(top.map(t=>[t.gruppe,t]));
+  const used = new Set();
+  const out = {};
+
+  function backtrack(i) {
+    if(i === slots.length) return true;
+    const slot = slots[i];
+    const candidates = slot.allowed
+      .filter(g=>byGroup[g] && !used.has(g))
+      .sort((a,b)=>top.findIndex(t=>t.gruppe===a)-top.findIndex(t=>t.gruppe===b));
+    for(const g of candidates) {
+      used.add(g); out[slot.id] = byGroup[g].name;
+      if(backtrack(i+1)) return true;
+      used.delete(g); delete out[slot.id];
+    }
+    return false;
+  }
+  return backtrack(0) ? out : {};
+}
+
+function resolveDritter(src, spielId) {
+  const allocation = thirdAllocation();
+  return allocation[spielId] || null;
+}
+
+function resolveTeam(src, spielId) {
+  if(!src) return null;
+  const gm=src.match(/^([123])([A-L])$/);
+  if(gm) return gruppenPlatz(gm[2],parseInt(gm[1]));
+  if(src.startsWith('3')) return resolveDritter(src, spielId);
+  if(src.startsWith('W')) return state.koW[src.slice(1)]||null;
+  if(src.startsWith('L')) return state.koL[src.slice(1)]||null;
+  return null;
+}
+
+// ── RENDER GRUPPEN ────────────────────────────────
+function renderGruppen() {
+  const con = document.getElementById('gruppen-container');
+  con.innerHTML='';
+  let tot=0,gsp=0;
+  Object.entries(GRUPPEN).forEach(([key,gruppe],gi)=>{
+    tot+=gruppe.spiele.length;
+    const gesp=gruppe.spiele.filter(s=>state.erg[s.id]).length;
+    gsp+=gesp;
+    const tab=gruppenTabelle(key);
+    const card=document.createElement('div');
+    card.className='gruppe-card' + (gruppeAbgeschlossen(key) ? ' complete' : '');
+
+    // Tabelle
+    let html=`
+      <div class="gruppe-header">
+        <div class="gruppe-letter">${key}</div>
+        <div class="gruppe-name">Gruppe ${key}</div>
+        <div class="gruppe-progress-text">${gesp}/6</div>
+      </div>
+      <table class="tabelle">
+        <thead><tr><th>#</th><th>Team</th><th>Sp</th><th>Pkt</th><th>Tore</th><th>±</th></tr></thead>
+        <tbody>
+    `;
+    tab.forEach((t,i)=>{
+      const cls=i<2?'qualifiziert':i===2?'moeglich':'';
+      const diff=t.td>0?'+'+t.td:t.td;
+      const dc=t.td>0?'pos':t.td<0?'neg':'';
+      html+=`<tr class="${cls}">
+        <td><span class="team-rank">${i+1}</span></td>
+        <td><div class="team-name-cell">${teamHTML(t.name)}</div></td>
+        <td>${t.sp}</td>
+        <td class="pts">${t.pk}</td>
+        <td style="color:var(--text-muted);font-size:0.8rem">${t.tf}:${t.tg}</td>
+        <td class="tordiff ${dc}">${t.sp>0?diff:'–'}</td>
+      </tr>`;
+    });
+    html+='</tbody></table>';
+
+    // Spiele
+    html+='<div class="spiele-list">';
+    gruppe.spiele.forEach(sp=>{
+      const e=state.erg[sp.id];
+      html+=`
+        <div class="spiel-row ${e?'gespielt':''}" id="sr-${sp.id}">
+          <span class="spiel-home">${teamHTML(sp.heim)}</span>
+          <div class="spiel-score">
+            <input type="number" min="0" max="20" inputmode="numeric" class="score-input"
+              id="ih-${sp.id}" value="${e?e.h:''}">
+            <span class="score-sep">:</span>
+            <input type="number" min="0" max="20" inputmode="numeric" class="score-input"
+              id="ig-${sp.id}" value="${e?e.g:''}">
+          </div>
+          <span class="spiel-away">${teamHTML(sp.gast)}</span>
+          <button class="btn-confirm" onclick="confirmSpiel('${sp.id}','${esc(sp.heim)}','${esc(sp.gast)}')">✓</button>
+          ${e?`<button class="btn-reset-spiel" onclick="resetSpiel('${sp.id}')">✕</button>`:'<span></span>'}
+        </div>
+        <div class="spiel-datum">${esc(sp.datum)}${sp.ort!=='–'?' · '+esc(sp.ort):''}</div>
+      `;
+    });
+    html+='</div>';
+    card.innerHTML=html;
+    con.appendChild(card);
+    // Flagge separat setzen
+    var fw = card.querySelector('.laender-flag-wrap');
+    if (fw && WM_FLAGS[team]) {
+      var fs = document.createElement('span');
+      fs.style.cssText = 'display:inline-block;width:60px;height:40px;border-radius:3px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.4)';
+      var svgEl = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svgEl.setAttribute('viewBox','0 0 3 2');
+      svgEl.style.cssText = 'width:100%;height:100%;display:block';
+      svgEl.innerHTML = WM_FLAGS[team].replace(/<svg[^>]*>/,'').replace('</svg>','');
+      fs.appendChild(svgEl);
+      fw.appendChild(fs);
+    } else if (fw) {
+      fw.innerHTML = '<span style="font-size:2rem">' + (TEAM_FLAGS[team]||'🏳') + '</span>';
+    }
+  });
+  const pct=Math.round(gsp/tot*100);
+  document.getElementById('progress-gruppen').style.width=pct+'%';
+  renderBesteDritteBox();
+  renderStatusBoard();
+  setTimeout(wmApplyFlags, 0);
+}
+
+
+function renderStatusBoard() {
+  const box=document.getElementById('status-board');
+  if(!box) return;
+  const totalGroupGames = Object.values(GRUPPEN).reduce((sum,g)=>sum+g.spiele.length,0);
+  const playedGroupGames = Object.values(GRUPPEN).reduce((sum,g)=>sum+g.spiele.filter(sp=>state.erg[sp.id]).length,0);
+  const completedGroups = Object.keys(GRUPPEN).filter(gruppeAbgeschlossen).length;
+  const koTotal = Object.values(KO).reduce((sum,r)=>sum+r.length,0);
+  const koDone = Object.keys(state.erg).filter(k=>k.startsWith('KO_')).length;
+  const thirdsReady = besteDritte().filter(t=>t.qualifiziert).length === 8;
+  const hasKoBeforeReady = koDone > 0 && completedGroups < 12;
+  box.innerHTML = `
+    <strong>Statusprüfung</strong> – K.-o.-Baum wird erst sauber belastbar, wenn alle Gruppen abgeschlossen sind.
+    <div class="status-grid">
+      <div class="status-chip"><span>Gruppenspiele</span>${playedGroupGames}/${totalGroupGames}</div>
+      <div class="status-chip"><span>Gruppen fertig</span>${completedGroups}/12</div>
+      <div class="status-chip"><span>Beste Dritte</span>${thirdsReady?'8/8 bereit':'noch offen'}</div>
+      <div class="status-chip"><span>K.-o.-Spiele</span>${koDone}/${koTotal}</div>
+    </div>
+    ${hasKoBeforeReady ? '<div class="status-warn">⚠ K.-o.-Ergebnisse vorhanden, obwohl nicht alle Gruppen abgeschlossen sind. Bitte Import/Altstand prüfen.</div>' : ''}`;
+}
+
+function renderBesteDritteBox() {
+  const box=document.getElementById('thirds-box');
+  const list=document.getElementById('thirds-list');
+  const dritte=besteDritte();
+  if(!box||!list) return;
+  if(dritte.length===0){box.style.display='none';list.innerHTML='';return;}
+  box.style.display='block';
+  list.innerHTML=dritte.map(t=>`<span class="third-pill ${t.qualifiziert?'in':'out'}">${t.gruppe}: ${teamHTML(t.name)} · ${t.pk} P · ${t.td>0?'+':''}${t.td}</span>`).join('');
+}
+
+function confirmSpiel(id,heim,gast) {
+  const h=parseInt(document.getElementById('ih-'+id).value);
+  const g=parseInt(document.getElementById('ig-'+id).value);
+  if(isNaN(h)||isNaN(g)||h<0||g<0||h>20||g>20){showToast('⚠️ Ergebnis 0 bis 20 eingeben');return;}
+  snapshot();
+  state.erg[id]={h,g};
+  // Gruppenergebnisse können den gesamten K.-o.-Baum verändern.
+  clearAllKO();
+  showToast(`✓ ${heim} ${h}:${g} ${gast}`);
+  renderGruppen(); renderAllKO(); save();
+}
+
+function resetSpiel(id) {
+  snapshot();
+  delete state.erg[id];
+  clearAllKO();
+  renderGruppen(); renderAllKO(); save();
+}
+
+
+const KO_ORDER = ['sechzehntel','achtel','viertel','halbfinale','finale'];
+const KO_ROUND_BY_ID = {};
+KO_ORDER.forEach((r,i)=>KO[r].forEach(sp=>KO_ROUND_BY_ID[sp.id]=i));
+const KO_BY_ID = {};
+KO_ORDER.forEach(r=>KO[r].forEach(sp=>KO_BY_ID[sp.id]=sp));
+
+function getDependentKOIds(id) {
+  const found = [];
+  const seen = new Set();
+  function walk(current) {
+    KO_ORDER.forEach(r=>KO[r].forEach(sp=>{
+      if(seen.has(sp.id)) return;
+      if(sp.h === 'W'+current || sp.g === 'W'+current || sp.h === 'L'+current || sp.g === 'L'+current) {
+        seen.add(sp.id);
+        found.push(sp.id);
+        walk(sp.id);
+      }
+    }));
+  }
+  walk(id);
+  return found;
+}
+
+function clearKOFrom(id) {
+  if(!KO_BY_ID[id]) return;
+  const ids = [id, ...getDependentKOIds(id)];
+  ids.forEach(koId=>{
+    delete state.erg['KO_'+koId];
+    delete state.koW[koId];
+    delete state.koL[koId];
+  });
+  const wm=document.getElementById('weltmeister-display');
+  if(wm) wm.style.display='none';
+}
+
+function clearAllKO() {
+  Object.keys(state.erg).filter(k=>k.startsWith('KO_')).forEach(k=>delete state.erg[k]);
+  state.koW={}; state.koL={};
+  const wm=document.getElementById('weltmeister-display');
+  if(wm) wm.style.display='none';
+}
+
+// ── RENDER KO ─────────────────────────────────────
+function renderKO(rundeKey, conId) {
+  const con=document.getElementById(conId);
+  if(!con) return;
+  con.innerHTML='';
+  KO[rundeKey].forEach(sp=>{
+    const heim=resolveTeam(sp.h, sp.id);
+    const gast=resolveTeam(sp.g, sp.id);
+    const w=state.koW[sp.id];
+    const e=state.erg['KO_'+sp.id];
+    const bereit=heim&&gast;
+    const card=document.createElement('div');
+    card.className='ko-spiel';
+    card.innerHTML=`
+      <div class="ko-team ${w&&w===heim?'winner':''} ${!heim?'tbd':''}">
+        <span>${heim?teamHTML(heim):'– '+esc(sp.h)+' offen –'}<em class="ko-source">${heim?'('+esc(sp.h)+')':''}</em>${e&&e.penalty===heim?'<em class="ko-penalty">n.E.</em>':''}</span>
+        <div class="ko-score-box">
+          <input type="number" min="0" inputmode="numeric" class="ko-score-inp"
+            id="kh-${sp.id}" value="${e?e.h:''}" max="20" ${!bereit?'disabled':''}>
+        </div>
+      </div>
+      <div class="ko-team ${w&&w===gast?'winner':''} ${!gast?'tbd':''}">
+        <span>${gast?teamHTML(gast):'– '+esc(sp.g)+' offen –'}<em class="ko-source">${gast?'('+esc(sp.g)+')':''}</em>${e&&e.penalty===gast?'<em class="ko-penalty">n.E.</em>':''}</span>
+        <div class="ko-score-box">
+          <input type="number" min="0" inputmode="numeric" class="ko-score-inp"
+            id="kg-${sp.id}" value="${e?e.g:''}" max="20" ${!bereit?'disabled':''}>
+        </div>
+      </div>
+      <div class="ko-spiel-footer">
+        <span class="ko-spiel-info">${esc(sp.datum)} · ${sp.ort}${sp.platz3?' · 🥉 Platz 3':''}</span>
+        ${bereit?`<button class="ko-btn" onclick="confirmKO('${sp.id}')">✓ OK</button>${e?`<button class="ko-btn" onclick="resetKO('${sp.id}')">↺</button>`:''}`:''}
+      </div>
+    `;
+    con.appendChild(card);
+  });
+}
+
+function confirmKO(id) {
+  const h=parseInt(document.getElementById('kh-'+id).value);
+  const g=parseInt(document.getElementById('kg-'+id).value);
+  if(isNaN(h)||isNaN(g)||h<0||g<0||h>20||g>20){showToast('⚠️ Ergebnis 0 bis 20 eingeben');return;}
+
+  let sp=null;
+  for(const r of Object.values(KO)){const f=r.find(s=>s.id===id);if(f){sp=f;break;}}
+  if(!sp) return;
+
+  const heim=resolveTeam(sp.h, sp.id), gast=resolveTeam(sp.g, sp.id);
+  let sieger, verlierer, penalty=null;
+  if(h===g){
+    const choice = prompt('Unentschieden nach 120 Minuten. Wer kommt weiter?\n1 = '+heim+'\n2 = '+gast);
+    if(choice!=='1' && choice!=='2'){showToast('⚠️ Sieger auswählen');return;}
+    sieger = choice==='1' ? heim : gast;
+    verlierer = choice==='1' ? gast : heim;
+    penalty = sieger;
+  } else {
+    sieger=h>g?heim:gast; verlierer=h>g?gast:heim;
+  }
+  snapshot();
+  clearKOFrom(id);
+  state.erg['KO_'+id]={h,g,penalty};
+  state.koW[id]=sieger;
+  state.koL[id]=verlierer;
+  showToast(`🏆 ${sieger} zieht weiter!`);
+
+  if(id==='FIN'){
+    document.getElementById('weltmeister-name').textContent=sieger;
+    document.getElementById('weltmeister-display').style.display='block';
+    setTimeout(()=>showToast(`🌟 ${sieger} ist Weltmeister 2026!`),500);
+  }
+  renderAllKO(); save();
+}
+
+
+function resetKO(id) {
+  snapshot();
+  clearKOFrom(id);
+  renderAllKO(); save();
+  showToast('↺ K.-o.-Spiel zurückgesetzt');
+}
+
+function undoLast() {
+  normalizeState();
+  const last = state.history.pop();
+  if(!last){showToast('Nichts zum Zurücknehmen'); updateUndoButton(); return;}
+  try {
+    const old = JSON.parse(last);
+    state.erg = old.erg || {};
+    state.koW = old.koW || {};
+    state.koL = old.koL || {};
+  } catch(e) { showToast('⚠️ Rücknahme fehlgeschlagen'); return; }
+  renderGruppen(); renderAllKO(); save();
+  showToast('↶ Letzte Eingabe zurückgenommen');
+}
+
+function exportTipps() {
+  normalizeState();
+  const data = JSON.stringify({version:6, exportedAt:new Date().toISOString(), erg:state.erg, koW:state.koW, koL:state.koL}, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'WM2026_Tippsicherung.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  showToast('⬇ Tippsicherung erstellt');
+}
+
+
+function validScoreObj(e, ko=false) {
+  return e && Number.isInteger(e.h) && Number.isInteger(e.g) && e.h>=0 && e.g>=0 && e.h<=20 && e.g<=20 && (!ko || e.h!==e.g || typeof e.penalty==='string' || e.penalty===null || e.penalty===undefined);
+}
+
+function sanitizeImportedState(data) {
+  const clean = {erg:{}, koW:{}, koL:{}};
+  const groupIds = new Set(Object.values(GRUPPEN).flatMap(g=>g.spiele.map(sp=>sp.id)));
+  const koIds = new Set(Object.values(KO).flatMap(r=>r.map(sp=>'KO_'+sp.id)));
+  Object.entries(data.erg || {}).forEach(([id,e])=>{
+    const fixed = {h:Number(e.h), g:Number(e.g)};
+    if(Number.isInteger(fixed.h) && Number.isInteger(fixed.g) && fixed.h>=0 && fixed.g>=0 && fixed.h<=20 && fixed.g<=20) {
+      if(groupIds.has(id)) clean.erg[id]=fixed;
+      if(koIds.has(id)) {
+        if(e.penalty) fixed.penalty = String(e.penalty);
+        clean.erg[id]=fixed;
+      }
+    }
+  });
+  // K.-o.-Gewinner werden bewusst nicht blind übernommen, sondern nach dem Laden neu über die vorhandenen Ergebnisse aufgebaut.
+  return clean;
+}
+
+function rebuildKOFromScores() {
+  state.koW={}; state.koL={};
+  KO_ORDER.forEach(r=>KO[r].forEach(sp=>{
+    const e=state.erg['KO_'+sp.id];
+    if(!e) return;
+    const heim=resolveTeam(sp.h, sp.id), gast=resolveTeam(sp.g, sp.id);
+    if(!heim || !gast) { delete state.erg['KO_'+sp.id]; return; }
+    let sieger=null, verlierer=null;
+    if(e.h>e.g){sieger=heim; verlierer=gast;}
+    else if(e.g>e.h){sieger=gast; verlierer=heim;}
+    else if(e.penalty===heim || e.penalty===gast){sieger=e.penalty; verlierer=e.penalty===heim?gast:heim;}
+    else { delete state.erg['KO_'+sp.id]; return; }
+    state.koW[sp.id]=sieger; state.koL[sp.id]=verlierer;
+  }));
+}
+
+function importTipps(file) {
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if(!data || !data.erg) throw new Error('Ungültig');
+      snapshot();
+      const clean = sanitizeImportedState(data);
+      state.erg = clean.erg;
+      state.koW = {};
+      state.koL = {};
+      rebuildKOFromScores();
+      renderGruppen(); renderAllKO(); save();
+      showToast('⬆ Tipps geladen und geprüft');
+    } catch(e) { showToast('⚠️ Datei nicht lesbar'); }
+  };
+  reader.readAsText(file);
+}
+
+function updateWeltmeisterDisplay() {
+  const wm=document.getElementById('weltmeister-display');
+  const name=document.getElementById('weltmeister-name');
+  if(!wm || !name) return;
+  const champion = state.koW && state.koW.FIN;
+  if(champion){ name.textContent=champion; wm.style.display='block'; }
+  else { wm.style.display='none'; name.textContent=''; }
+}
+
+function exportCSV() {
+  const lines = [['Runde','Gruppe/Spiel','Heim','Gast','Tore Heim','Tore Gast','Sieger nach Elfmeterschießen']];
+  Object.entries(GRUPPEN).forEach(([key,g])=>g.spiele.forEach(sp=>{
+    const e=state.erg[sp.id]||{};
+    lines.push(['Gruppe '+key, sp.id, sp.heim, sp.gast, e.h ?? '', e.g ?? '', '']);
+  }));
+  KO_ORDER.forEach(r=>KO[r].forEach(sp=>{
+    const e=state.erg['KO_'+sp.id]||{};
+    lines.push([r, sp.id, resolveTeam(sp.h,sp.id)||sp.h, resolveTeam(sp.g,sp.id)||sp.g, e.h ?? '', e.g ?? '', e.penalty ?? '']);
+  }));
+  const csv = lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='WM2026_Tipps.csv';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  showToast('⬇ CSV erstellt');
+}
+
+function runSelfTest() {
+  const issues=[];
+  const groupIds = Object.values(GRUPPEN).flatMap(g=>g.spiele.map(sp=>sp.id));
+  if(new Set(groupIds).size !== groupIds.length) issues.push('Doppelte Gruppenspiel-IDs');
+  const koIds = Object.values(KO).flatMap(r=>r.map(sp=>sp.id));
+  if(new Set(koIds).size !== koIds.length) issues.push('Doppelte K.-o.-IDs');
+  Object.entries(state.erg||{}).forEach(([id,e])=>{
+    const isKo=id.startsWith('KO_');
+    if(!validScoreObj(e,isKo)) issues.push('Ungültiges Ergebnis: '+id);
+  });
+  const thirds=besteDritte().filter(t=>t.qualifiziert);
+  if(allGroupGamesDone() && thirds.length!==8) issues.push('Beste Gruppendritte nicht sauber ermittelt');
+  const alloc=thirdAllocation();
+  if(allGroupGamesDone() && Object.keys(alloc).length!==8) issues.push('Dritten-Zuweisung unvollständig');
+  showToast(issues.length ? '⚠ Selbsttest: '+issues.length+' Problem(e)' : '✓ Selbsttest bestanden');
+  if(issues.length) console.warn('WM2026 Selbsttest', issues);
+}
+
+function renderAllKO() {
+  renderKO('sechzehntel','sechzehntel-container');
+  renderKO('achtel','achtel-container');
+  renderKO('viertel','viertel-container');
+  renderKO('halbfinale','halbfinale-container');
+  renderKO('finale','finale-container');
+  updateWeltmeisterDisplay();
+  setTimeout(wmApplyFlags, 0);
+}
+
+// ── NAV ───────────────────────────────────────────
+function showView(name, btn) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name!=='gruppen') renderAllKO();
+  window.scrollTo(0,0);
+}
+
+// ── RESET ─────────────────────────────────────────
+function resetAll() {
+  if(!confirm('Alle Ergebnisse löschen?')) return;
+  snapshot();
+  state={erg:{},koW:{},koL:{},history:state.history||[],version:6};
+  document.getElementById('weltmeister-display').style.display='none';
+  localStorage.removeItem('wm26');
+  renderGruppen(); renderAllKO(); save();
+  showToast('↺ Zurückgesetzt');
+}
+
+// ── TOAST ─────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ── PWA / INSTALL ─────────────────────────────────
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').classList.add('visible');
+});
+document.getElementById('btn-install').onclick=async()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const {outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('install-banner').classList.remove('visible');
+  if(outcome==='accepted') showToast('✓ App wird installiert!');
+};
+document.getElementById('btn-dismiss').onclick=()=>{
+  document.getElementById('install-banner').classList.remove('visible');
+};
+
+// Manifest inline erstellen
+const manifest={
+  name:"FIFA WM 2026 Simulator",
+  short_name:"WM 2026",
+  description:"Interaktiver WM 2026 Turniersimulator",
+  start_url:"./",
+  display:"standalone",
+  background_color:"#0A0A0F",
+  theme_color:"#C8102E",
+  orientation:"portrait-primary",
+  icons:[
+    {src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23C8102E'/><text y='.9em' font-size='80' x='10'>⚽</text></svg>",sizes:"any",type:"image/svg+xml"}
+  ]
+};
+const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+const mUrl=URL.createObjectURL(blob);
+const link=document.createElement('link');
+link.rel='manifest'; link.href=mUrl;
+document.head.appendChild(link);
+
+// Service Worker für Offline
+if('serviceWorker' in navigator) {
+  const swCode=`
+    const CACHE='wm2026-v6';
+    self.addEventListener('install',event=>{
+      event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(['./']).catch(()=>{})));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate',event=>{
+      event.waitUntil(self.clients.claim());
+    });
+    self.addEventListener('fetch',event=>{
+      if(event.request.method!=='GET') return;
+      event.respondWith(caches.match(event.request).then(cached=>cached || fetch(event.request).then(response=>{
+        const copy=response.clone();
+        caches.open(CACHE).then(cache=>cache.put(event.request,copy)).catch(()=>{});
+        return response;
+      }).catch(()=>cached)));
+    });
+  `;
+  const swBlob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+}
+
+// ── LÄNDERPROFIL-DATEN ────────────────────────────
+// Quelle: FIFA.com, Wikipedia | Stand: Juni 2026
+// Trainer-Daten können sich kurzfristig ändern
+const LAENDER_DATEN = {
+  "Mexiko": {
+    offiziell: "Estados Unidos Mexicanos",
+    kontinent: "CONCACAF", verband: "FMF",
+    fifaRang: 16, trainer: "Javier Aguirre",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 17,
+    kontinentalTitel: "CONCACAF Gold Cup (11×)",
+    kaderMarktwert: "ca. 350 Mio. €", kaderAlter: "26,8",
+    historie: "Mexiko ist eines der WM-erfahrensten Teams der Welt mit 17 Teilnahmen. Beste WM-Platzierung: Viertelfinale (1970, 1986). Bekannt für leidenschaftliche Fans und offensive Spielweise. Als Gastgeber 2026 mit großem Heimvorteil.",
+    kader: {
+      TW: [{nr:1,name:"Guillermo Ochoa",verein:"Pachuca"},{nr:13,name:"Raúl Rangel",verein:"Chivas"},{nr:22,name:"Luis Malagón",verein:"Club América"}],
+      AB: [{nr:2,name:"Jorge Sánchez",verein:"Ajax"},{nr:3,name:"César Montes",verein:"Espanyol"},{nr:4,name:"Edson Álvarez",verein:"West Ham"},{nr:5,name:"Johan Vásquez",verein:"Genoa"},{nr:23,name:"Jesús Gallardo",verein:"Tigres"}],
+      MF: [{nr:6,name:"Héctor Herrera",verein:"Houston Dynamo"},{nr:8,name:"Carlos Rodríguez",verein:"Cruz Azul"},{nr:14,name:"Orbelín Pineda",verein:"AEK Athen"},{nr:16,name:"Héctor Moreno",verein:"LA Galaxy"}],
+      ST: [{nr:7,name:"Hirving Lozano",verein:"PSV"},{nr:9,name:"Raúl Jiménez",verein:"Fulham"},{nr:10,name:"Alexis Vega",verein:"Tigres"},{nr:11,name:"Henry Martín",verein:"Club América"}]
+    }
+  },
+  "Südkorea": {
+    offiziell: "Republik Korea",
+    kontinent: "AFC", verband: "KFA",
+    fifaRang: 23, trainer: "Hong Myung-bo",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 11,
+    kontinentalTitel: "AFC Asian Cup (2×: 1956, 1960)",
+    kaderMarktwert: "ca. 380 Mio. €", kaderAlter: "27,1",
+    historie: "Historische WM 2002: Halbfinale als Gastgeber. Bekannt für physische Stärke und hohe Laufbereitschaft. Weltstar Son Heung-min prägt die Mannschaft seit Jahren.",
+    kader: {
+      TW: [{nr:1,name:"Kim Seung-gyu",verein:"Al-Shabab"},{nr:21,name:"Jo Hyeon-woo",verein:"Ulsan"}],
+      AB: [{nr:2,name:"Lee Yong",verein:"Jeonbuk"},{nr:3,name:"Kim Min-jae",verein:"Bayern München"},{nr:4,name:"Kim Young-gwon",verein:"Ulsan"},{nr:5,name:"Lee Kang-in",verein:"PSG"}],
+      MF: [{nr:7,name:"Hwang In-beom",verein:"Rubin Kasan"},{nr:8,name:"Jung Woo-young",verein:"Al-Qadsiah"},{nr:16,name:"Paik Seung-ho",verein:"Jeonbuk"}],
+      ST: [{nr:7,name:"Son Heung-min (K)",verein:"Tottenham"},{nr:9,name:"Hwang Hee-chan",verein:"Wolverhampton"},{nr:11,name:"Cho Gue-sung",verein:"Celta Vigo"}]
+    }
+  },
+  "Deutschland": {
+    offiziell: "Bundesrepublik Deutschland",
+    kontinent: "UEFA", verband: "DFB",
+    fifaRang: 12, trainer: "Julian Nagelsmann",
+    wmTitel: 4, wmFinals: 8, wmTeilnahmen: 20,
+    kontinentalTitel: "Europameister (3×: 1972, 1980, 1996)",
+    kaderMarktwert: "ca. 840 Mio. €", kaderAlter: "26,3",
+    historie: "4× Weltmeister (1954, 1974, 1990, 2014). 8 Finalteilnahmen. Bekannt für Effizienz, Taktik und Mentalität. Neue Generation um Musiala, Wirtz und Havertz soll die goldene Ära neu beleben. Heim-EM 2024: Viertelfinale.",
+    kader: {
+      TW: [{nr:1,name:"Manuel Neuer",verein:"Bayern München"},{nr:12,name:"Marc-André ter Stegen",verein:"FC Barcelona"},{nr:22,name:"Oliver Baumann",verein:"Hoffenheim"}],
+      AB: [{nr:2,name:"Benjamin Pavard",verein:"Inter Mailand"},{nr:3,name:"David Raum",verein:"RB Leipzig"},{nr:4,name:"Jonathan Tah",verein:"Bayer Leverkusen"},{nr:5,name:"Nico Schlotterbeck",verein:"Borussia Dortmund"},{nr:16,name:"Waldemar Anton",verein:"Borussia Dortmund"}],
+      MF: [{nr:6,name:"Joshua Kimmich",verein:"Bayern München"},{nr:8,name:"Toni Kroos",verein:"Real Madrid"},{nr:10,name:"Jamal Musiala",verein:"Bayern München"},{nr:14,name:"Florian Wirtz",verein:"Bayer Leverkusen"},{nr:21,name:"İlkay Gündoğan",verein:"FC Barcelona"}],
+      ST: [{nr:7,name:"Kai Havertz",verein:"Arsenal"},{nr:9,name:"Niclas Füllkrug",verein:"West Ham"},{nr:11,name:"Serge Gnabry",verein:"Bayern München"},{nr:13,name:"Thomas Müller",verein:"Bayern München"}]
+    }
+  },
+  "Brasilien": {
+    offiziell: "República Federativa do Brasil",
+    kontinent: "CONMEBOL", verband: "CBF",
+    fifaRang: 5, trainer: "Dorival Júnior",
+    wmTitel: 5, wmFinals: 7, wmTeilnahmen: 22,
+    kontinentalTitel: "Copa América (9×)",
+    kaderMarktwert: "ca. 1,1 Mrd. €", kaderAlter: "25,9",
+    historie: "Rekordweltmeister mit 5 Titeln (1958, 1962, 1970, 1994, 2002). Einziges Land bei jeder WM dabei. 'Jogo Bonito' – der schöne Fußball. Vinicius Jr., Rodrygo und Endrick bilden die neue Generation.",
+    kader: {
+      TW: [{nr:1,name:"Alisson Becker",verein:"Liverpool"},{nr:12,name:"Ederson",verein:"Manchester City"},{nr:23,name:"Bento",verein:"Al-Qadsiah"}],
+      AB: [{nr:2,name:"Danilo",verein:"Juventus"},{nr:3,name:"Éder Militão",verein:"Real Madrid"},{nr:4,name:"Marquinhos (K)",verein:"PSG"},{nr:6,name:"Gabriel Magalhães",verein:"Arsenal"},{nr:14,name:"Guilherme Arana",verein:"Atlético Mineiro"}],
+      MF: [{nr:5,name:"Casemiro",verein:"Manchester United"},{nr:8,name:"Fred",verein:"Manchester United"},{nr:15,name:"Fabinho",verein:"Al-Ittihad"},{nr:20,name:"Lucas Paquetá",verein:"West Ham"}],
+      ST: [{nr:7,name:"Rodrygo",verein:"Real Madrid"},{nr:9,name:"Richarlison",verein:"Tottenham"},{nr:10,name:"Neymar",verein:"Al-Hilal"},{nr:11,name:"Raphinha",verein:"FC Barcelona"},{nr:17,name:"Endrick",verein:"Real Madrid"},{nr:20,name:"Vinicius Jr.",verein:"Real Madrid"}]
+    }
+  },
+  "Frankreich": {
+    offiziell: "République française",
+    kontinent: "UEFA", verband: "FFF",
+    fifaRang: 2, trainer: "Didier Deschamps",
+    wmTitel: 2, wmFinals: 3, wmTeilnahmen: 16,
+    kontinentalTitel: "Europameister (2×: 1984, 2000)",
+    kaderMarktwert: "ca. 1,2 Mrd. €", kaderAlter: "26,5",
+    historie: "2× Weltmeister (1998, 2018). Finalist 2022 nach dramatischem Elfmeterschießen gegen Argentinien. Mbappé ist der teuerste Spieler der Welt. Starke Breite im Kader.",
+    kader: {
+      TW: [{nr:1,name:"Mike Maignan",verein:"AC Mailand"},{nr:16,name:"Alphonse Areola",verein:"West Ham"},{nr:23,name:"Brice Samba",verein:"Lens"}],
+      AB: [{nr:2,name:"Benjamin Pavard",verein:"Inter Mailand"},{nr:3,name:"Presnel Kimpembe",verein:"PSG"},{nr:4,name:"Raphaël Varane",verein:"Como"},{nr:5,name:"Jules Koundé",verein:"FC Barcelona"},{nr:22,name:"Theo Hernández",verein:"AC Mailand"}],
+      MF: [{nr:6,name:"Eduardo Camavinga",verein:"Real Madrid"},{nr:8,name:"Aurélien Tchouaméni",verein:"Real Madrid"},{nr:13,name:"N'Golo Kanté",verein:"Al-Ittihad"},{nr:14,name:"Adrien Rabiot",verein:"Marseille"}],
+      ST: [{nr:7,name:"Antoine Griezmann",verein:"Atlético Madrid"},{nr:9,name:"Olivier Giroud",verein:"Los Angeles FC"},{nr:10,name:"Kylian Mbappé (K)",verein:"Real Madrid"},{nr:11,name:"Ousmane Dembélé",verein:"PSG"}]
+    }
+  },
+  "Argentinien": {
+    offiziell: "República Argentina",
+    kontinent: "CONMEBOL", verband: "AFA",
+    fifaRang: 1, trainer: "Lionel Scaloni",
+    wmTitel: 3, wmFinals: 6, wmTeilnahmen: 18,
+    kontinentalTitel: "Copa América (16×)",
+    kaderMarktwert: "ca. 780 Mio. €", kaderAlter: "27,8",
+    historie: "Amtierender Weltmeister! 3× WM-Titel (1978, 1986, 2022). Messi führte die Mannschaft 2022 in Katar zum ersehnten Titel – sein größter Triumph. Scaloni formte ein kolossales Team.",
+    kader: {
+      TW: [{nr:1,name:"Emiliano Martínez",verein:"Aston Villa"},{nr:12,name:"Gerónimo Rulli",verein:"Ajax"},{nr:23,name:"Franco Armani",verein:"River Plate"}],
+      AB: [{nr:2,name:"Gonzalo Montiel",verein:"Sevilla"},{nr:3,name:"Nicolás Tagliafico",verein:"Lyon"},{nr:4,name:"Gonzalo Martínez",verein:"Boca Juniors"},{nr:13,name:"Cristian Romero",verein:"Tottenham"},{nr:6,name:"Germán Pezzella",verein:"Real Betis"}],
+      MF: [{nr:5,name:"Leandro Paredes",verein:"Roma"},{nr:7,name:"Rodrigo De Paul",verein:"Atlético Madrid"},{nr:14,name:"Exequiel Palacios",verein:"Bayer Leverkusen"},{nr:20,name:"Alexis Mac Allister",verein:"Liverpool"}],
+      ST: [{nr:9,name:"Julián Álvarez",verein:"Atlético Madrid"},{nr:10,name:"Lionel Messi (K)",verein:"Inter Miami"},{nr:11,name:"Ángel Di María",verein:"Benfica"},{nr:22,name:"Lautaro Martínez",verein:"Inter Mailand"}]
+    }
+  },
+  "Spanien": {
+    offiziell: "Reino de España",
+    kontinent: "UEFA", verband: "RFEF",
+    fifaRang: 8, trainer: "Luis de la Fuente",
+    wmTitel: 1, wmFinals: 1, wmTeilnahmen: 16,
+    kontinentalTitel: "Europameister (4×: 1964, 1984, 2008, 2012, 2024)",
+    kaderMarktwert: "ca. 890 Mio. €", kaderAlter: "25,2",
+    historie: "WM-Titel 2010. Europameister 2024 mit beeindruckendem Fußball. Neue Generation: Yamal, Pedri, Nico Williams. Tiki-Taka-Erbe und moderner Pressing-Stil.",
+    kader: {
+      TW: [{nr:1,name:"David Raya",verein:"Arsenal"},{nr:13,name:"Unai Simón",verein:"Athletic Club"},{nr:23,name:"Álex Remiro",verein:"Real Sociedad"}],
+      AB: [{nr:2,name:"Dani Carvajal",verein:"Real Madrid"},{nr:3,name:"Alejandro Balde",verein:"FC Barcelona"},{nr:4,name:"Nacho Fernández",verein:"Al-Qadsiah"},{nr:12,name:"Robin Le Normand",verein:"Atlético Madrid"},{nr:24,name:"Aymeric Laporte",verein:"Al-Nassr"}],
+      MF: [{nr:5,name:"Rodri",verein:"Manchester City"},{nr:8,name:"Fabián Ruiz",verein:"PSG"},{nr:16,name:"Pedri",verein:"FC Barcelona"},{nr:18,name:"Martín Zubimendi",verein:"Real Sociedad"}],
+      ST: [{nr:7,name:"Álvaro Morata (K)",verein:"AC Mailand"},{nr:10,name:"Dani Olmo",verein:"FC Barcelona"},{nr:11,name:"Ferran Torres",verein:"FC Barcelona"},{nr:19,name:"Lamine Yamal",verein:"FC Barcelona"},{nr:17,name:"Nico Williams",verein:"Athletic Club"}]
+    }
+  },
+  "Portugal": {
+    offiziell: "República Portuguesa",
+    kontinent: "UEFA", verband: "FPF",
+    fifaRang: 6, trainer: "Roberto Martínez",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 8,
+    kontinentalTitel: "Europameister (1×: 2016), UEFA Nations League (1×: 2019)",
+    kaderMarktwert: "ca. 950 Mio. €", kaderAlter: "26,1",
+    historie: "Beste WM-Platzierung: 3. Platz 1966. EM-Titel 2016. Ronaldo ist Rekordtorschütze der Länderspielgeschichte. Neue Welle: Rafael Leão, Vitinha, Gonçalo Ramos.",
+    kader: {
+      TW: [{nr:1,name:"Diogo Costa",verein:"FC Porto"},{nr:12,name:"José Sá",verein:"Wolverhampton"},{nr:22,name:"Rui Patrício",verein:"AS Roma"}],
+      AB: [{nr:2,name:"João Cancelo",verein:"FC Barcelona"},{nr:3,name:"Nuno Mendes",verein:"PSG"},{nr:4,name:"Rúben Dias",verein:"Manchester City"},{nr:5,name:"Danilo Pereira",verein:"PSG"},{nr:6,name:"Pepe",verein:"FC Porto"}],
+      MF: [{nr:8,name:"Bruno Fernandes (K)",verein:"Manchester United"},{nr:10,name:"Bernardo Silva",verein:"Manchester City"},{nr:16,name:"Vitinha",verein:"PSG"},{nr:23,name:"João Neves",verein:"PSG"}],
+      ST: [{nr:7,name:"Cristiano Ronaldo",verein:"Al-Nassr"},{nr:9,name:"Gonçalo Ramos",verein:"PSG"},{nr:11,name:"Rafael Leão",verein:"AC Mailand"},{nr:17,name:"Pedro Neto",verein:"Chelsea"}]
+    }
+  },
+  "England": {
+    offiziell: "England",
+    kontinent: "UEFA", verband: "FA",
+    fifaRang: 4, trainer: "Lee Carsley",
+    wmTitel: 1, wmFinals: 1, wmTeilnahmen: 16,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 1,0 Mrd. €", kaderAlter: "26,4",
+    historie: "WM-Titel 1966 als Gastgeber – bisher einziger Titel. EM-Finale 2021 und 2024 verloren. 'It's coming home' ist der ewige Schlachtruf der Fans. Stärkstes Liga-Land der Welt.",
+    kader: {
+      TW: [{nr:1,name:"Jordan Pickford",verein:"Everton"},{nr:13,name:"Aaron Ramsdale",verein:"Southampton"},{nr:23,name:"Dean Henderson",verein:"Crystal Palace"}],
+      AB: [{nr:2,name:"Kyle Walker",verein:"Manchester City"},{nr:3,name:"Luke Shaw",verein:"Manchester United"},{nr:4,name:"Marc Guéhi",verein:"Crystal Palace"},{nr:5,name:"John Stones",verein:"Manchester City"},{nr:6,name:"Harry Maguire",verein:"Manchester United"}],
+      MF: [{nr:8,name:"Trent Alexander-Arnold",verein:"Real Madrid"},{nr:10,name:"Jude Bellingham",verein:"Real Madrid"},{nr:16,name:"Conor Gallagher",verein:"Atlético Madrid"},{nr:22,name:"Kobbie Mainoo",verein:"Manchester United"}],
+      ST: [{nr:7,name:"Bukayo Saka",verein:"Arsenal"},{nr:9,name:"Harry Kane (K)",verein:"Bayern München"},{nr:11,name:"Phil Foden",verein:"Manchester City"},{nr:17,name:"Marcus Rashford",verein:"Aston Villa"}]
+    }
+  },
+  "Niederlande": {
+    offiziell: "Koninkrijk der Nederlanden",
+    kontinent: "UEFA", verband: "KNVB",
+    fifaRang: 7, trainer: "Ronald Koeman",
+    wmTitel: 0, wmFinals: 3, wmTeilnahmen: 11,
+    kontinentalTitel: "Europameister (1×: 1988)",
+    kaderMarktwert: "ca. 720 Mio. €", kaderAlter: "26,9",
+    historie: "3× WM-Finalist (1974, 1978, 2010) – nie Weltmeister. 'Totaalvoetbal' prägte den Weltfußball. Cruyff-Erbe lebt weiter. Heute mit van Dijk, de Bruyne-Generation und Gakpo.",
+    kader: {
+      TW: [{nr:1,name:"Bart Verbruggen",verein:"Brighton"},{nr:13,name:"Mark Flekken",verein:"Brentford"},{nr:23,name:"Jasper Cillessen",verein:"NEC Nijmegen"}],
+      AB: [{nr:2,name:"Denzel Dumfries",verein:"Inter Mailand"},{nr:3,name:"Matthijs de Ligt",verein:"Manchester United"},{nr:4,name:"Virgil van Dijk (K)",verein:"Liverpool"},{nr:5,name:"Nathan Aké",verein:"Manchester City"}],
+      MF: [{nr:6,name:"Frenkie de Jong",verein:"FC Barcelona"},{nr:8,name:"Ryan Gravenberch",verein:"Liverpool"},{nr:14,name:"Tijjani Reijnders",verein:"AC Mailand"},{nr:20,name:"Teun Koopmeiners",verein:"Juventus"}],
+      ST: [{nr:7,name:"Xavi Simons",verein:"PSG"},{nr:9,name:"Wout Weghorst",verein:"Hoffenheim"},{nr:11,name:"Cody Gakpo",verein:"Liverpool"},{nr:19,name:"Donyell Malen",verein:"Aston Villa"}]
+    }
+  },
+  "Belgien": {
+    offiziell: "Königreich Belgien",
+    kontinent: "UEFA", verband: "RBFA",
+    fifaRang: 3, trainer: "Domenico Tedesco",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 14,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 560 Mio. €", kaderAlter: "28,3",
+    historie: "Goldene Generation: 3. Platz WM 2018. De Bruyne, Lukaku, Courtois. Neue Generation muss den nächsten Schritt machen. Ziel: erster großer Titel.",
+    kader: {
+      TW: [{nr:1,name:"Thibaut Courtois",verein:"Real Madrid"},{nr:12,name:"Matz Sels",verein:"Nottingham Forest"}],
+      AB: [{nr:2,name:"Timothy Castagne",verein:"Fulham"},{nr:3,name:"Arthur Theate",verein:"Rennes"},{nr:4,name:"Wout Faes",verein:"Leicester City"},{nr:5,name:"Jan Vertonghen",verein:"RSC Anderlecht"}],
+      MF: [{nr:7,name:"Kevin De Bruyne (K)",verein:"Manchester City"},{nr:8,name:"Youri Tielemans",verein:"Aston Villa"},{nr:14,name:"Amadou Onana",verein:"Aston Villa"},{nr:20,name:"Alexis Saelemaekers",verein:"AC Mailand"}],
+      ST: [{nr:9,name:"Romelu Lukaku",verein:"AS Roma"},{nr:10,name:"Eden Hazard",verein:"–"},{nr:11,name:"Dries Mertens",verein:"Galatasaray"},{nr:15,name:"Jeremy Doku",verein:"Manchester City"}]
+    }
+  },
+  "USA": {
+    offiziell: "United States of America",
+    kontinent: "CONCACAF", verband: "USSF",
+    fifaRang: 13, trainer: "Mauricio Pochettino",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 11,
+    kontinentalTitel: "CONCACAF Gold Cup (7×)",
+    kaderMarktwert: "ca. 420 Mio. €", kaderAlter: "25,6",
+    historie: "Als Gastgeber 2026 unter riesigem Druck. Beste WM-Platzierung: Halbfinale 1930. Neue Generation: Pulisic, Reyna, McKennie. Major League Soccer wächst rasant.",
+    kader: {
+      TW: [{nr:1,name:"Matt Turner",verein:"Crystal Palace"},{nr:18,name:"Zack Steffen",verein:"Colorado Rapids"}],
+      AB: [{nr:2,name:"Sergino Dest",verein:"PSV"},{nr:3,name:"Antonee Robinson",verein:"Fulham"},{nr:4,name:"Tyler Adams (K)",verein:"Bournemouth"},{nr:5,name:"Chris Richards",verein:"Crystal Palace"}],
+      MF: [{nr:8,name:"Weston McKennie",verein:"Juventus"},{nr:14,name:"Yunus Musah",verein:"AC Mailand"},{nr:19,name:"Gio Reyna",verein:"Borussia Dortmund"}],
+      ST: [{nr:10,name:"Christian Pulisic",verein:"AC Mailand"},{nr:9,name:"Josh Sargent",verein:"Norwich City"},{nr:11,name:"Timothy Weah",verein:"Juventus"}]
+    }
+  },
+  "Uruguay": {
+    offiziell: "República Oriental del Uruguay",
+    kontinent: "CONMEBOL", verband: "AUF",
+    fifaRang: 18, trainer: "Marcelo Bielsa",
+    wmTitel: 2, wmFinals: 2, wmTeilnahmen: 14,
+    kontinentalTitel: "Copa América (15×)",
+    kaderMarktwert: "ca. 340 Mio. €", kaderAlter: "26,7",
+    historie: "Erster Weltmeister 1930, nochmals 1950. Rekord-Copa-América-Sieger. Kampfgeist und Garra Charrúa. Valverde, Núñez und Araújo sind die Stars der neuen Generation.",
+    kader: {
+      TW: [{nr:1,name:"Sergio Rochet",verein:"Nacional"},{nr:12,name:"Sebastián Sosa",verein:"Independiente"}],
+      AB: [{nr:2,name:"Nahitan Nández",verein:"Cagliari"},{nr:3,name:"Mathías Olivera",verein:"Napoli"},{nr:4,name:"Ronald Araújo",verein:"FC Barcelona"},{nr:6,name:"José María Giménez",verein:"Atlético Madrid"}],
+      MF: [{nr:5,name:"Matías Vecino",verein:"Lazio"},{nr:8,name:"Lucas Torreira",verein:"Galatasaray"},{nr:15,name:"Federico Valverde",verein:"Real Madrid"}],
+      ST: [{nr:9,name:"Darwin Núñez",verein:"Liverpool"},{nr:10,name:"Rodrigo Bentancur",verein:"Tottenham"},{nr:11,name:"Facundo Torres",verein:"Orlando City"},{nr:21,name:"Luis Suárez",verein:"Inter Miami"}]
+    }
+  },
+  "Kanada": {
+    offiziell: "Canada",
+    kontinent: "CONCACAF", verband: "CSA",
+    fifaRang: 40, trainer: "Jesse Marsch",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 2,
+    kontinentalTitel: "CONCACAF Gold Cup (1×: 2000)",
+    kaderMarktwert: "ca. 280 Mio. €", kaderAlter: "26,0",
+    historie: "WM-Debüt 1986, dann lange Pause. WM 2022 nach 36 Jahren Pause wieder dabei. Als Mitgastgeber 2026 mit großen Erwartungen. Alphonso Davies ist der Star.",
+    kader: {
+      TW: [{nr:1,name:"Maxime Crépeau",verein:"LA Galaxy"},{nr:18,name:"Milan Borjan",verein:"FK Roter Stern"}],
+      AB: [{nr:2,name:"Alistair Johnston",verein:"Celtic"},{nr:3,name:"Alphonso Davies (K)",verein:"Bayern München"},{nr:4,name:"Kamal Miller",verein:"Montréal CF"},{nr:5,name:"Steven Vitória",verein:"Moreirense"}],
+      MF: [{nr:8,name:"Stephen Eustáquio",verein:"FC Porto"},{nr:10,name:"Jonathan Osorio",verein:"Toronto FC"},{nr:14,name:"Atiba Hutchinson",verein:"–"}],
+      ST: [{nr:7,name:"Jonathan David",verein:"Lille"},{nr:9,name:"Cyle Larin",verein:"Mallorca"},{nr:11,name:"Tajon Buchanan",verein:"Club Brugge"}]
+    }
+  },
+  "Marokko": {
+    offiziell: "Royaume du Maroc",
+    kontinent: "CAF", verband: "FRMF",
+    fifaRang: 14, trainer: "Walid Regragui",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 6,
+    kontinentalTitel: "Afrika-Cup (1×: 1976)",
+    kaderMarktwert: "ca. 310 Mio. €", kaderAlter: "26,8",
+    historie: "Sensation WM 2022: Erstes afrikanisches Halbfinale! Walid Regragui formte ein kompaktes, kampfstarkes Team. Hakimi, Amrabat, En-Nesyri führen die neue Generation.",
+    kader: {
+      TW: [{nr:1,name:"Yassine Bounou",verein:"Al-Hilal"},{nr:16,name:"Munir Mohamedi",verein:"Málaga"}],
+      AB: [{nr:2,name:"Achraf Hakimi",verein:"PSG"},{nr:3,name:"Noussair Mazraoui",verein:"Manchester United"},{nr:4,name:"Romain Saïss",verein:"Beşiktaş"},{nr:5,name:"Nayef Aguerd",verein:"West Ham"}],
+      MF: [{nr:8,name:"Sofyan Amrabat",verein:"Manchester United"},{nr:10,name:"Hakim Ziyech",verein:"Galatasaray"},{nr:14,name:"Azzedine Ounahi",verein:"Marseille"}],
+      ST: [{nr:7,name:"Youssef En-Nesyri",verein:"Fenerbahçe"},{nr:9,name:"Zakaria Aboukhlal",verein:"Toulouse"},{nr:11,name:"Abderrazak Hamdallah",verein:"Al-Ittihad"}]
+    }
+  },
+  "Schweiz": {
+    offiziell: "Schweizerische Eidgenossenschaft",
+    kontinent: "UEFA", verband: "SFV",
+    fifaRang: 19, trainer: "Murat Yakin",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 12,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 320 Mio. €", kaderAlter: "27,5",
+    historie: "Solide Mannschaft, oft unterschätzt. WM 2022 Viertelfinale. Xhaka und Shaqiri prägten eine Generation. Remo Freuler und Granit Xhaka als Anführer.",
+    kader: {
+      TW: [{nr:1,name:"Yann Sommer",verein:"Inter Mailand"},{nr:12,name:"Gregor Kobel",verein:"Borussia Dortmund"}],
+      AB: [{nr:2,name:"Silvan Widmer",verein:"Mainz 05"},{nr:3,name:"Ricardo Rodriguez",verein:"Torino"},{nr:4,name:"Manuel Akanji",verein:"Manchester City"},{nr:5,name:"Fabian Schär",verein:"Newcastle"}],
+      MF: [{nr:8,name:"Remo Freuler",verein:"Nottingham Forest"},{nr:10,name:"Granit Xhaka (K)",verein:"Bayer Leverkusen"},{nr:23,name:"Xherdan Shaqiri",verein:"Chicago Fire"}],
+      ST: [{nr:7,name:"Breel Embolo",verein:"AS Monaco"},{nr:9,name:"Haris Seferovic",verein:"Galatasaray"},{nr:11,name:"Ruben Vargas",verein:"Augsburg"}]
+    }
+  },
+  "Kroatien": {
+    offiziell: "Republika Hrvatska",
+    kontinent: "UEFA", verband: "HNS",
+    fifaRang: 10, trainer: "Zlatko Dalić",
+    wmTitel: 0, wmFinals: 1, wmTeilnahmen: 7,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 330 Mio. €", kaderAlter: "28,1",
+    historie: "3. Platz WM 1998 (Debut!), Finalist 2018, 3. Platz 2022. Modric ist einer der besten Spieler seiner Generation. Überragende Mentalität und Teamgeist.",
+    kader: {
+      TW: [{nr:1,name:"Dominik Livaković",verein:"Fenerbahçe"},{nr:23,name:"Ivica Ivušić",verein:"Hajduk Split"}],
+      AB: [{nr:2,name:"Josip Juranović",verein:"Celtic"},{nr:3,name:"Borna Sosa",verein:"Ajax"},{nr:4,name:"Joško Gvardiol",verein:"Manchester City"},{nr:6,name:"Dejan Lovren",verein:"Zenit"}],
+      MF: [{nr:10,name:"Luka Modrić (K)",verein:"Real Madrid"},{nr:11,name:"Marcelo Brozović",verein:"Al-Nassr"},{nr:14,name:"Mateo Kovačić",verein:"Manchester City"}],
+      ST: [{nr:7,name:"Ivan Perišić",verein:"Hajduk Split"},{nr:9,name:"Andrej Kramarić",verein:"Hoffenheim"},{nr:17,name:"Bruno Petković",verein:"Dinamo Zagreb"}]
+    }
+  },
+  "Japan": {
+    offiziell: "Nihon",
+    kontinent: "AFC", verband: "JFA",
+    fifaRang: 17, trainer: "Hajime Moriyasu",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 8,
+    kontinentalTitel: "AFC Asian Cup (4×)",
+    kaderMarktwert: "ca. 310 Mio. €", kaderAlter: "26,2",
+    historie: "Überraschungen WM 2022: Siege gegen Deutschland und Spanien! Viertelfinale. Immer mehr Spieler in Top-Ligen Europas. Disziplin und Teamgeist als Markenzeichen.",
+    kader: {
+      TW: [{nr:1,name:"Shuichi Gonda",verein:"Shimizu S-Pulse"},{nr:12,name:"Zion Suzuki",verein:"Sint-Truiden"}],
+      AB: [{nr:2,name:"Hiroki Sakai",verein:"Urawa Red Diamonds"},{nr:3,name:"Yuto Nagatomo",verein:"Tokyo"},{nr:4,name:"Ko Itakura",verein:"Borussia Mönchengladbach"},{nr:22,name:"Shogo Taniguchi",verein:"Kawasaki"}],
+      MF: [{nr:6,name:"Wataru Endō",verein:"Liverpool"},{nr:7,name:"Daichi Kamada",verein:"Crystal Palace"},{nr:10,name:"Takumi Minamino",verein:"Monaco"},{nr:14,name:"Junya Ito",verein:"Reims"}],
+      ST: [{nr:8,name:"Ritsu Doan",verein:"SC Freiburg"},{nr:9,name:"Ayase Ueda",verein:"Bournemouth"},{nr:11,name:"Kaoru Mitoma",verein:"Brighton"}]
+    }
+  },
+  "Türkei": {
+    offiziell: "Türkiye Cumhuriyeti",
+    kontinent: "UEFA", verband: "TFF",
+    fifaRang: 28, trainer: "Vincenzo Montella",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 2,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 290 Mio. €", kaderAlter: "26,9",
+    historie: "3. Platz WM 2002 – das beste Ergebnis. EM 2024 Viertelfinale. Hakan Çalhanoğlu führt eine talentierte Generation an. Leidenschaftliche Fans und kämpferischer Stil.",
+    kader: {
+      TW: [{nr:1,name:"Mert Günok",verein:"Beşiktaş"},{nr:12,name:"Altay Bayındır",verein:"Manchester United"}],
+      AB: [{nr:2,name:"Zeki Çelik",verein:"AS Roma"},{nr:3,name:"Ferdi Kadıoğlu",verein:"Fenerbahçe"},{nr:4,name:"Samet Akaydın",verein:"Fenerbahçe"},{nr:5,name:"Merih Demiral",verein:"Al-Qadsiah"}],
+      MF: [{nr:8,name:"Hakan Çalhanoğlu (K)",verein:"Inter Mailand"},{nr:10,name:"Arda Güler",verein:"Real Madrid"},{nr:14,name:"Kaan Ayhan",verein:"Galatasaray"}],
+      ST: [{nr:7,name:"Kerem Aktürkoğlu",verein:"Galatasaray"},{nr:9,name:"Baris Yilmaz",verein:"Galatasaray"},{nr:11,name:"Yunus Akgün",verein:"Galatasaray"}]
+    }
+  },
+  "Senegal": {
+    offiziell: "République du Sénégal",
+    kontinent: "CAF", verband: "FSF",
+    fifaRang: 20, trainer: "Aliou Cissé",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 3,
+    kontinentalTitel: "Afrika-Cup (1×: 2022)",
+    kaderMarktwert: "ca. 260 Mio. €", kaderAlter: "26,5",
+    historie: "Amtierender Afrika-Cup-Sieger 2022. WM 2002 Viertelfinale. Mané führte das Team zu großen Erfolgen. Schnelle, physische und leidenschaftliche Spielweise.",
+    kader: {
+      TW: [{nr:1,name:"Édouard Mendy",verein:"Chelsea"},{nr:16,name:"Sény Dieng",verein:"Middlesbrough"}],
+      AB: [{nr:2,name:"Youssouf Sabaly",verein:"Real Betis"},{nr:3,name:"Saliou Ciss",verein:"Nancy"},{nr:4,name:"Kalidou Koulibaly (K)",verein:"Al-Hilal"},{nr:5,name:"Abdou Diallo",verein:"RB Leipzig"}],
+      MF: [{nr:8,name:"Cheikhou Kouyaté",verein:"Nottingham Forest"},{nr:10,name:"Idrissa Gueye",verein:"Everton"},{nr:14,name:"Nampalys Mendy",verein:"Leicester City"}],
+      ST: [{nr:7,name:"Ismaïla Sarr",verein:"Olympique Marseille"},{nr:9,name:"Boulaye Dia",verein:"Lazio"},{nr:11,name:"Sadio Mané",verein:"Al-Nassr"}]
+    }
+  },
+  "Norwegen": {
+    offiziell: "Kongeriket Norge",
+    kontinent: "UEFA", verband: "NFF",
+    fifaRang: 30, trainer: "Ståle Solbakken",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 3,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 310 Mio. €", kaderAlter: "25,8",
+    historie: "Lange WM-Abwesenheit. Erling Haaland ist der beste Stürmer der Welt. Hohe Erwartungen, erste WM-Teilnahme seit 1998. Großes Potenzial mit dieser Generation.",
+    kader: {
+      TW: [{nr:1,name:"Ørjan Nyland",verein:"Brentford"},{nr:12,name:"Rune Almenning Jarstein",verein:"Hertha BSC"}],
+      AB: [{nr:2,name:"Julian Ryerson",verein:"Borussia Dortmund"},{nr:3,name:"Birger Meling",verein:"Rennes"},{nr:4,name:"Leo Skiri Østigård",verein:"Napoli"},{nr:5,name:"Andreas Hanche-Olsen",verein:"Genk"}],
+      MF: [{nr:8,name:"Sander Berge",verein:"Burnley"},{nr:10,name:"Martin Ødegaard (K)",verein:"Arsenal"},{nr:14,name:"Mathias Normann",verein:"Rostov"}],
+      ST: [{nr:9,name:"Erling Haaland",verein:"Manchester City"},{nr:11,name:"Alexander Sørloth",verein:"Atlético Madrid"},{nr:7,name:"Mohamed Elyounoussi",verein:"Celtic"}]
+    }
+  },
+  "Ecuador": {
+    offiziell: "República del Ecuador",
+    kontinent: "CONMEBOL", verband: "FEF",
+    fifaRang: 35, trainer: "Sebastián Beccacece",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 4,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 180 Mio. €", kaderAlter: "25,3",
+    historie: "WM 2022 Eröffnungsspiel-Sieger gegen Gastgeber Katar. Gruppenphase. Enner Valencia ist Rekordtorschütze. Junge aufstrebende Nation im südamerikanischen Fußball.",
+    kader: {
+      TW: [{nr:1,name:"Hernán Galíndez",verein:"Huesca"},{nr:12,name:"Alexander Domínguez",verein:"LDU Quito"}],
+      AB: [{nr:2,name:"Angelo Preciado",verein:"Genk"},{nr:3,name:"Pervis Estupiñán",verein:"Brighton"},{nr:4,name:"Jhegson Méndez",verein:"LA Galaxy"},{nr:5,name:"Robert Arboleda",verein:"São Paulo"}],
+      MF: [{nr:8,name:"Carlos Gruezo",verein:"Augsburg"},{nr:10,name:"Moisés Caicedo",verein:"Chelsea"},{nr:16,name:"Ángel Mena",verein:"León"}],
+      ST: [{nr:7,name:"Michael Estrada",verein:"Cruz Azul"},{nr:9,name:"Enner Valencia (K)",verein:"Fenerbahçe"},{nr:11,name:"Gonzalo Plata",verein:"Sporting CP"}]
+    }
+  },
+  "Kolumbien": {
+    offiziell: "República de Colombia",
+    kontinent: "CONMEBOL", verband: "FCF",
+    fifaRang: 9, trainer: "Néstor Lorenzo",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 7,
+    kontinentalTitel: "Copa América (2×: 2001, 2024)",
+    kaderMarktwert: "ca. 350 Mio. €", kaderAlter: "26,4",
+    historie: "Copa América 2024 gewonnen! Stärkste Phase seit Carlos Valderrama und der magischen WM 1994. James Rodríguez, Falcao und Cuadrado – nun neue Stars wie Díaz und Ríos.",
+    kader: {
+      TW: [{nr:1,name:"Camilo Vargas",verein:"Atlas"},{nr:12,name:"David Ospina",verein:"Al-Qadsiah"}],
+      AB: [{nr:2,name:"Santiago Arias",verein:"Bayer Leverkusen"},{nr:3,name:"Frank Fabra",verein:"Boca Juniors"},{nr:4,name:"Davinson Sánchez",verein:"Galatasaray"},{nr:13,name:"Yerry Mina",verein:"Atalanta"}],
+      MF: [{nr:8,name:"Mateus Uribe",verein:"FC Porto"},{nr:10,name:"James Rodríguez",verein:"Rayo Vallecano"},{nr:16,name:"Jefferson Lerma",verein:"Crystal Palace"}],
+      ST: [{nr:7,name:"Juan Cuadrado",verein:"Inter Mailand"},{nr:9,name:"Radamel Falcao",verein:"Rayo Vallecano"},{nr:11,name:"Luis Díaz",verein:"Liverpool"}]
+    }
+  },
+  "Österreich": {
+    offiziell: "Republik Österreich",
+    kontinent: "UEFA", verband: "ÖFB",
+    fifaRang: 25, trainer: "Ralf Rangnick",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 7,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 280 Mio. €", kaderAlter: "26,7",
+    historie: "Bestes WM-Ergebnis: 3. Platz 1954. EM 2024 Achtelfinal-Sensation gegen die Niederlande. Rangnick-Pressing-Fußball. Alaba, Sabitzer und Arnautović als Anführer.",
+    kader: {
+      TW: [{nr:1,name:"Patrick Pentz",verein:"Girondins Bordeaux"},{nr:12,name:"Alexander Schlager",verein:"Schalke 04"}],
+      AB: [{nr:2,name:"Stefan Lainer",verein:"Borussia Mönchengladbach"},{nr:3,name:"Phillipp Mwene",verein:"PSV"},{nr:4,name:"David Alaba (K)",verein:"Real Madrid"},{nr:5,name:"Kevin Danso",verein:"Lens"}],
+      MF: [{nr:8,name:"Marcel Sabitzer",verein:"Borussia Dortmund"},{nr:10,name:"Florian Grillitsch",verein:"Ajax"},{nr:14,name:"Konrad Laimer",verein:"Bayern München"}],
+      ST: [{nr:7,name:"Marko Arnautović",verein:"Inter Mailand"},{nr:9,name:"Christoph Baumgartner",verein:"RB Leipzig"},{nr:11,name:"Michael Gregoritsch",verein:"SC Freiburg"}]
+    }
+  },
+  "Ghana": {
+    offiziell: "Republic of Ghana",
+    kontinent: "CAF", verband: "GFA",
+    fifaRang: 60, trainer: "Otto Addo",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 4,
+    kontinentalTitel: "Afrika-Cup (4×)",
+    kaderMarktwert: "ca. 140 Mio. €", kaderAlter: "26,1",
+    historie: "WM 2010 Viertelfinale – knapp am Halbfinale vorbei. 'Black Stars'. Ayew-Brüder und Thomas Partey als Schlüsselspieler. Talentierte junge Generation.",
+    kader: {
+      TW: [{nr:1,name:"Lawrence Ati-Zigi",verein:"St. Gallen"},{nr:16,name:"Richard Ofori",verein:"Maritzburg United"}],
+      AB: [{nr:2,name:"Tariq Lamptey",verein:"Brighton"},{nr:3,name:"Gideon Mensah",verein:"Red Bull Salzburg"},{nr:4,name:"Daniel Amartey (K)",verein:"Leicester City"},{nr:5,name:"Alexander Djiku",verein:"Straßburg"}],
+      MF: [{nr:6,name:"Thomas Partey",verein:"Arsenal"},{nr:10,name:"André Ayew",verein:"Le Havre"},{nr:14,name:"Mohammed Kudus",verein:"Ajax"}],
+      ST: [{nr:7,name:"Jordan Ayew",verein:"Crystal Palace"},{nr:9,name:"Inaki Williams",verein:"Athletic Club"},{nr:11,name:"Osman Bukari",verein:"FK Roter Stern"}]
+    }
+  },
+  "Schottland": {
+    offiziell: "Scotland",
+    kontinent: "UEFA", verband: "SFA",
+    fifaRang: 39, trainer: "Steve Clarke",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 8,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 180 Mio. €", kaderAlter: "27,2",
+    historie: "Lange WM-Abwesenheit seit 1998. EM 2021 und 2024 dabei. Robertson und McTominay als Führungsspieler. Schottland will bei der WM wieder Geschichte schreiben.",
+    kader: {
+      TW: [{nr:1,name:"Craig Gordon",verein:"Hearts"},{nr:13,name:"Angus Gunn",verein:"Norwich City"}],
+      AB: [{nr:2,name:"Aaron Hickey",verein:"Brentford"},{nr:3,name:"Andrew Robertson (K)",verein:"Liverpool"},{nr:4,name:"Grant Hanley",verein:"Norwich City"},{nr:5,name:"Liam Cooper",verein:"Leeds United"}],
+      MF: [{nr:6,name:"Billy Gilmour",verein:"Brighton"},{nr:8,name:"John McGinn",verein:"Aston Villa"},{nr:10,name:"Stuart Armstrong",verein:"Southampton"}],
+      ST: [{nr:7,name:"Ryan Christie",verein:"Bournemouth"},{nr:9,name:"Lyndon Dykes",verein:"QPR"},{nr:11,name:"Scott McTominay",verein:"Napoli"}]
+    }
+  },
+  "Irak": {
+    offiziell: "Jumhuriyyat al-'Iraq",
+    kontinent: "AFC", verband: "IFA",
+    fifaRang: 58, trainer: "Jesús Casas",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 1,
+    kontinentalTitel: "AFC Asian Cup (1×: 2007)",
+    kaderMarktwert: "ca. 60 Mio. €", kaderAlter: "26,4",
+    historie: "Erste WM-Teilnahme 1986. Asienmeister 2007. Nach langen Konflikten kehrt der irakische Fußball auf die Weltbühne zurück. Historische Qualifikation für 2026.",
+    kader: {
+      TW: [{nr:1,name:"Jalal Hassan",verein:"Al-Zawraa"},{nr:12,name:"Dhurgham Ismail",verein:"Al-Shorta"}],
+      AB: [{nr:2,name:"Ali Adnan",verein:"Cagliari"},{nr:3,name:"Hussein Ali",verein:"Al-Zawraa"},{nr:4,name:"Salar Shakir",verein:"Al-Zawraa"},{nr:5,name:"Rebin Sulaka",verein:"Örebro SK"}],
+      MF: [{nr:8,name:"Amjed Attwan",verein:"Al-Zawraa"},{nr:10,name:"Ahmed Yasin (K)",verein:"Al-Shorta"},{nr:14,name:"Ali Jasim",verein:"Al-Zawraa"}],
+      ST: [{nr:7,name:"Mohanad Ali",verein:"Al-Zawraa"},{nr:9,name:"Amir Al-Ammari",verein:"Al-Shorta"},{nr:11,name:"Aymen Hussein",verein:"Al-Zawraa"}]
+    }
+  },
+  "Iran": {
+    offiziell: "Jomhuri-ye Eslāmi-ye Irān",
+    kontinent: "AFC", verband: "FFIRI",
+    fifaRang: 22, trainer: "Amir Ghalenoei",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 6,
+    kontinentalTitel: "AFC Asian Cup (3×)",
+    kaderMarktwert: "ca. 90 Mio. €", kaderAlter: "27,8",
+    historie: "Stärkste Nation Westasiens. WM 2022 schwierige politische Situation. Mehdi Taremi ist der international bekannteste Spieler. Physisch starkes, gut organisiertes Team.",
+    kader: {
+      TW: [{nr:1,name:"Alireza Beiranvand",verein:"Persepolis"},{nr:12,name:"Hossein Hosseini",verein:"Esteghlal"}],
+      AB: [{nr:2,name:"Sadegh Moharrami",verein:"Dinamo Zagreb"},{nr:3,name:"Ehsan Hajsafi (K)",verein:"Olympiakos"},{nr:4,name:"Milad Mohammadi",verein:"AEK Athen"},{nr:5,name:"Majid Hosseini",verein:"Karagümrük"}],
+      MF: [{nr:8,name:"Saeid Ezatolahi",verein:"Vejle"},{nr:10,name:"Ali Gholizadeh",verein:"Charleroi"},{nr:14,name:"Ahmad Noorollahi",verein:"Persepolis"}],
+      ST: [{nr:7,name:"Alireza Jahanbakhsh",verein:"Feyenoord"},{nr:9,name:"Mehdi Taremi",verein:"Inter Mailand"},{nr:11,name:"Sardar Azmoun",verein:"AS Roma"}]
+    }
+  },
+  "Ägypten": {
+    offiziell: "Jumhūriyyat Miṣr al-ʿArabiyya",
+    kontinent: "CAF", verband: "EFA",
+    fifaRang: 33, trainer: "Hossam Hassan",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 3,
+    kontinentalTitel: "Afrika-Cup (7×)",
+    kaderMarktwert: "ca. 130 Mio. €", kaderAlter: "27,1",
+    historie: "Rekordafrikameister mit 7 Titeln. Salah ist einer der besten Spieler der Welt. WM 2018 nach langer Pause – nun wieder dabei. Hoffe auf den ersten WM-Vorstoß.",
+    kader: {
+      TW: [{nr:1,name:"Mohamed El-Shenawy",verein:"Al-Ahly"},{nr:16,name:"Essam El-Hadary",verein:"–"}],
+      AB: [{nr:2,name:"Ahmed Hegazi",verein:"Al-Ittihad"},{nr:3,name:"Omar Kamal",verein:"Zamalek"},{nr:4,name:"Ali Gabr",verein:"Al-Ahly"},{nr:5,name:"Ayman Ashraf",verein:"Al-Ahly"}],
+      MF: [{nr:6,name:"Tarek Hamed",verein:"Zamalek"},{nr:8,name:"Emam Ashour",verein:"Zamalek"},{nr:10,name:"Mohamed Elneny",verein:"Arsenal"}],
+      ST: [{nr:7,name:"Trezeguet",verein:"Trabzonspor"},{nr:9,name:"Mostafa Mohamed",verein:"Nantes"},{nr:11,name:"Mohamed Salah (K)",verein:"Liverpool"}]
+    }
+  },
+  "Kap Verde": {
+    offiziell: "República de Cabo Verde",
+    kontinent: "CAF", verband: "FFCV",
+    fifaRang: 75, trainer: "Bubista",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 1,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 55 Mio. €", kaderAlter: "27,3",
+    historie: "Historische erste WM-Qualifikation! Kleine Inselgruppe mit großem Fußball-Herz. Spieler wie Gelson Martins und Ryan Mendes stehen für die aufstrebende Generation.",
+    kader: {
+      TW: [{nr:1,name:"Vítor Varela",verein:"Deportivo La Coruña"},{nr:12,name:"Marco Soares",verein:"Moreirense"}],
+      AB: [{nr:2,name:"Roberto Lopes",verein:"Shamrock Rovers"},{nr:3,name:"Diney",verein:"Gil Vicente"},{nr:4,name:"Bruno Varela",verein:"Vitória Guimarães"},{nr:5,name:"Stopira",verein:"Wolfsberg"}],
+      MF: [{nr:8,name:"Kenny Rocha Santos",verein:"Ferencváros"},{nr:10,name:"Ryan Mendes",verein:"Differdange"},{nr:14,name:"Garry Rodrigues",verein:"Galatasaray"}],
+      ST: [{nr:7,name:"Gelson Martins",verein:"AS Monaco"},{nr:9,name:"Jovane Cabral",verein:"Sporting CP"},{nr:11,name:"Julio Tavares",verein:"Dijon"}]
+    }
+  },
+  "Algerien": {
+    offiziell: "République Algérienne",
+    kontinent: "CAF", verband: "FAF",
+    fifaRang: 36, trainer: "Djamel Belmadi",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 4,
+    kontinentalTitel: "Afrika-Cup (2×: 1990, 2019)",
+    kaderMarktwert: "ca. 160 Mio. €", kaderAlter: "27,0",
+    historie: "WM 2014 Achtelfinale. Afrika-Cup-Sieger 2019. Mahrez führte die 'Fennecs' zu großen Erfolgen. Viele Spieler in europäischen Ligen aktiv.",
+    kader: {
+      TW: [{nr:1,name:"Raïs M'Bolhi",verein:"Al-Ettifaq"},{nr:16,name:"Alexandre Oukidja",verein:"FC Metz"}],
+      AB: [{nr:2,name:"Aïssa Mandi",verein:"Villarreal"},{nr:3,name:"Ramy Bensebaïni",verein:"Borussia Dortmund"},{nr:4,name:"Djamel Benlamri",verein:"Lyon"},{nr:5,name:"Hicham Boudaoui",verein:"Nice"}],
+      MF: [{nr:8,name:"Ismaël Bennacer",verein:"AC Mailand"},{nr:10,name:"Sofiane Feghouli",verein:"Galatasaray"},{nr:14,name:"Youcef Atal",verein:"Nice"}],
+      ST: [{nr:7,name:"Baghdad Bounedjah",verein:"Al-Sadd"},{nr:9,name:"Islam Slimani",verein:"Brest"},{nr:11,name:"Riyad Mahrez (K)",verein:"Al-Ahli"}]
+    }
+  },
+  "Jordanien": {
+    offiziell: "Mamlakat al-Urduniyya al-Hāshimiyya",
+    kontinent: "AFC", verband: "JFA",
+    fifaRang: 70, trainer: "Hussein Ammouta",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 1,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 30 Mio. €", kaderAlter: "26,8",
+    historie: "Historisch: Erste WM-Qualifikation überhaupt! AFC Asian Cup 2023 Finalist. Überraschungsteam der AFC. Yazeed Abo Laila führt die Mannschaft an.",
+    kader: {
+      TW: [{nr:1,name:"Amer Shafi",verein:"Al-Jazeera"},{nr:12,name:"Mohammad Abu Laila",verein:"Al-Faisaly"}],
+      AB: [{nr:2,name:"Mohammad Al-Dmeiri",verein:"Al-Ramtha"},{nr:3,name:"Yazan Al-Naimat",verein:"Al-Faisaly"},{nr:4,name:"Baha Faisal",verein:"Al-Wehdat"},{nr:5,name:"Abdallah Nasib",verein:"Al-Ramtha"}],
+      MF: [{nr:8,name:"Musa Al-Tamari",verein:"Montpellier"},{nr:10,name:"Yazan Al-Arab",verein:"Al-Wehdat"},{nr:14,name:"Ahmad Hamdallah",verein:"Wydad"}],
+      ST: [{nr:7,name:"Hamza Al-Dardour",verein:"Al-Ramtha"},{nr:9,name:"Mousa Al-Tamari",verein:"Montpellier"},{nr:11,name:"Ahmad Hayel",verein:"Al-Faisaly"}]
+    }
+  },
+  "Neuseeland": {
+    offiziell: "New Zealand / Aotearoa",
+    kontinent: "OFC", verband: "NZF",
+    fifaRang: 97, trainer: "Darren Bazeley",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 3,
+    kontinentalTitel: "OFC Nations Cup (4×)",
+    kaderMarktwert: "ca. 45 Mio. €", kaderAlter: "26,5",
+    historie: "Kleine aber leidenschaftliche Fußballnation. WM 2010 – jedes Spiel unentschieden! 'All Whites' bekannt für Kampfgeist. Chris Wood ist der bekannteste Spieler.",
+    kader: {
+      TW: [{nr:1,name:"Stefan Marinovic",verein:"Vancouver Whitecaps"},{nr:12,name:"Oliver Sail",verein:"Kaunas"}],
+      AB: [{nr:2,name:"Liberato Cacace",verein:"Empoli"},{nr:3,name:"Michael Boxall",verein:"Minnesota United"},{nr:4,name:"Winston Reid",verein:"Brentford"},{nr:5,name:"Niko Kirwan",verein:"Young Boys"}],
+      MF: [{nr:8,name:"Sarpreet Singh",verein:"Jahn Regensburg"},{nr:10,name:"Elijah Just",verein:"ADO Den Haag"},{nr:14,name:"Joe Bell",verein:"Middlesbrough"}],
+      ST: [{nr:7,name:"Kosta Barbarouses",verein:"–"},{nr:9,name:"Chris Wood (K)",verein:"Nottingham Forest"},{nr:11,name:"Matthew Garbett",verein:"Tromsø"}]
+    }
+  },
+  "Usbekistan": {
+    offiziell: "Respublika Oʻzbekiston",
+    kontinent: "AFC", verband: "UFF",
+    fifaRang: 67, trainer: "Srecko Katanec",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 1,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 50 Mio. €", kaderAlter: "25,9",
+    historie: "Aufsteigendes Team aus Zentralasien. Erste WM-Qualifikation. AFC Asian Cup 2023 Viertelfinale. Eldor Shomurodov ist der bekannteste Spieler.",
+    kader: {
+      TW: [{nr:1,name:"Otabek Shukurov",verein:"Pakhtakor"},{nr:12,name:"Abduvohid Nishonov",verein:"Lokomotiv Taschkent"}],
+      AB: [{nr:2,name:"Sherzod Karimov",verein:"Pakhtakor"},{nr:3,name:"Dostonbek Khamdamov",verein:"Pakhtakor"},{nr:4,name:"Sarvarbek Djangaliyev",verein:"AGMK"},{nr:5,name:"Utkirbek Yusupov",verein:"Pakhtakor"}],
+      MF: [{nr:8,name:"Jaloliddin Masharipov",verein:"Pakhtakor"},{nr:10,name:"Otabek Shukurov",verein:"Pakhtakor"},{nr:14,name:"Bobur Abdikholikov",verein:"AGMK"}],
+      ST: [{nr:7,name:"Ilhomjon Hamrobekov",verein:"Pakhtakor"},{nr:9,name:"Eldor Shomurodov (K)",verein:"AS Roma"},{nr:11,name:"Jasur Yakhshiboev",verein:"Akhmat Grozny"}]
+    }
+  },
+  "DR Kongo": {
+    offiziell: "République Démocratique du Congo",
+    kontinent: "CAF", verband: "FECOFA",
+    fifaRang: 51, trainer: "Hector Cuper",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 2,
+    kontinentalTitel: "Afrika-Cup (2×: 1968, 1974 als Zaire)",
+    kaderMarktwert: "ca. 130 Mio. €", kaderAlter: "26,3",
+    historie: "Erste WM 1974 als Zaire. Große Fußball-Nation mit riesigem Potenzial. Yannick Bolasie und Chancel Mbemba als bekannte Spieler. Ehrgeiziges Team für 2026.",
+    kader: {
+      TW: [{nr:1,name:"Joël Kiassumbua",verein:"Beerschot"},{nr:12,name:"Dimitri Bertaud",verein:"Montpellier"}],
+      AB: [{nr:2,name:"Chancel Mbemba",verein:"Olympique Marseille"},{nr:3,name:"Marcel Tisserand",verein:"Fenerbahçe"},{nr:4,name:"Merveille Bokadi",verein:"Standard Lüttich"},{nr:5,name:"Arthur Masuaku",verein:"Besiktas"}],
+      MF: [{nr:8,name:"Cédric Bakambu",verein:"Olympique Marseille"},{nr:10,name:"Neeskens Kebano",verein:"Fulham"},{nr:14,name:"Yoane Wissa",verein:"Brentford"}],
+      ST: [{nr:7,name:"Yannick Bolasie",verein:"–"},{nr:9,name:"Dieumerci Mbokani",verein:"–"},{nr:11,name:"Silas",verein:"VfB Stuttgart"}]
+    }
+  },
+  "Saudi-Arab.": {
+    offiziell: "al-Mamlaka al-ʿArabiyya as-Saʿūdiyya",
+    kontinent: "AFC", verband: "SAFF",
+    fifaRang: 59, trainer: "Roberto Mancini",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 6,
+    kontinentalTitel: "AFC Asian Cup (3×)",
+    kaderMarktwert: "ca. 85 Mio. €", kaderAlter: "26,6",
+    historie: "Sensation WM 2022: Sieg gegen Argentinien! Gastgeber WM 2034. Roberto Mancini als Trainer. Saudi-Arabien investiert massiv in den Fußball.",
+    kader: {
+      TW: [{nr:1,name:"Mohammed Al-Owais",verein:"Al-Hilal"},{nr:21,name:"Fawaz Al-Qarni",verein:"Al-Qadsiah"}],
+      AB: [{nr:2,name:"Sultan Al-Ghanam",verein:"Al-Hilal"},{nr:3,name:"Yasser Al-Shahrani",verein:"Al-Hilal"},{nr:5,name:"Ali Al-Bulaihi",verein:"Al-Hilal"},{nr:6,name:"Hassan Tambakti",verein:"Al-Hilal"}],
+      MF: [{nr:8,name:"Sami Al-Najei",verein:"Al-Ahli"},{nr:10,name:"Salem Al-Dawsari (K)",verein:"Al-Hilal"},{nr:14,name:"Mohamed Kanno",verein:"Al-Hilal"}],
+      ST: [{nr:7,name:"Firas Al-Buraikan",verein:"Al-Fateh"},{nr:9,name:"Saleh Al-Shehri",verein:"Al-Hilal"},{nr:11,name:"Hattan Bahebri",verein:"Al-Shabab"}]
+    }
+  },
+  "Paraguay": {
+    offiziell: "República del Paraguay",
+    kontinent: "CONMEBOL", verband: "APF",
+    fifaRang: 53, trainer: "Gustavo Morínigo",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 9,
+    kontinentalTitel: "Copa América (2×: 1953, 1979)",
+    kaderMarktwert: "ca. 110 Mio. €", kaderAlter: "26,0",
+    historie: "WM 2010 Viertelfinale. Robuster, defensiv starker Fußball. Historisch bekannt als schwieriger Gegner. Neue Generation um Almiron und Enciso.",
+    kader: {
+      TW: [{nr:1,name:"Antony Silva",verein:"Cerro Porteño"},{nr:12,name:"Gatito Fernández",verein:"Botafogo"}],
+      AB: [{nr:2,name:"Robert Rojas",verein:"River Plate"},{nr:3,name:"Blas Riveros",verein:"Werder Bremen"},{nr:4,name:"Gustavo Gómez",verein:"Palmeiras"},{nr:5,name:"Junior Alonso",verein:"Athletico Paranaense"}],
+      MF: [{nr:8,name:"Miguel Almirón (K)",verein:"Newcastle United"},{nr:10,name:"Ángel Romero",verein:"Club América"},{nr:14,name:"Richard Sánchez",verein:"Atlas"}],
+      ST: [{nr:7,name:"Julio Enciso",verein:"Brighton"},{nr:9,name:"Roque Santa Cruz",verein:"–"},{nr:11,name:"Antonio Sanabria",verein:"Torino"}]
+    }
+  },
+  "Australien": {
+    offiziell: "Australia",
+    kontinent: "AFC", verband: "FA",
+    fifaRang: 24, trainer: "Tony Popovic",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 6,
+    kontinentalTitel: "AFC Asian Cup (1×: 2015)",
+    kaderMarktwert: "ca. 190 Mio. €", kaderAlter: "26,8",
+    historie: "WM 2022 Achtelfinal-Sensation! Leidenschaftliche 'Socceroos'. Trainer Tony Popovic nach Hiddink-Ära. Maty Ryan, Mitchell Duke und Jackson Irvine als Anführer.",
+    kader: {
+      TW: [{nr:1,name:"Maty Ryan",verein:"Real Sociedad"},{nr:12,name:"Danny Vukovic",verein:"Genk"}],
+      AB: [{nr:2,name:"Nathaniel Atkinson",verein:"Hearts"},{nr:3,name:"Aziz Behich",verein:"Dundee United"},{nr:4,name:"Harry Souttar",verein:"Leicester City"},{nr:5,name:"Kye Rowles",verein:"Hearts"}],
+      MF: [{nr:8,name:"Jackson Irvine (K)",verein:"St. Pauli"},{nr:10,name:"Aaron Mooy",verein:"Celtic"},{nr:14,name:"Riley McGree",verein:"Middlesbrough"}],
+      ST: [{nr:7,name:"Craig Goodwin",verein:"Adelaide United"},{nr:9,name:"Mitchell Duke",verein:"Fagiano Okayama"},{nr:11,name:"Mathew Leckie",verein:"Melbourne City"}]
+    }
+  },
+  "Elfenbeinküste": {
+    offiziell: "République de Côte d'Ivoire",
+    kontinent: "CAF", verband: "FIF",
+    fifaRang: 48, trainer: "Emerse Faé",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 4,
+    kontinentalTitel: "Afrika-Cup (3×: 1992, 2015, 2024)",
+    kaderMarktwert: "ca. 245 Mio. €", kaderAlter: "26,1",
+    historie: "Afrika-Cup-Sieger 2024 als Gastgeber! Didier Drogba-Erbe. Sébastien Haller und Franck Kessié als aktuelle Stars. 'Les Éléphants' mit großen Ambitionen.",
+    kader: {
+      TW: [{nr:1,name:"Yahia Fofana",verein:"Chelsea"},{nr:16,name:"Badra Ali Sangare",verein:"FC Lorient"}],
+      AB: [{nr:2,name:"Serge Aurier",verein:"–"},{nr:3,name:"Ghislain Konan",verein:"Reims"},{nr:4,name:"Simon Deli",verein:"Club Brugge"},{nr:5,name:"Wilfried Singo",verein:"Monaco"}],
+      MF: [{nr:8,name:"Franck Kessié",verein:"FC Barcelona"},{nr:10,name:"Jean Michaël Seri",verein:"–"},{nr:14,name:"Ibrahim Sangaré",verein:"Nottingham Forest"}],
+      ST: [{nr:7,name:"Nicolas Pépé",verein:"Trabzonspor"},{nr:9,name:"Sébastien Haller",verein:"Borussia Dortmund"},{nr:11,name:"Wilfried Zaha",verein:"Galatasaray"}]
+    }
+  },
+  "Curaçao": {
+    offiziell: "Curaçao",
+    kontinent: "CONCACAF", verband: "FFK",
+    fifaRang: 85, trainer: "Remko Bicentini",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 1,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 35 Mio. €", kaderAlter: "27,0",
+    historie: "Historisch: Erste WM-Qualifikation! Kleines Inselterritorium. Spieler hauptsächlich aus niederländischen Ligen und dem Ausland. Celson Drenthe-Tradition.",
+    kader: {
+      TW: [{nr:1,name:"Eloy Room",verein:"–"},{nr:12,name:"Chistian Léons",verein:"–"}],
+      AB: [{nr:2,name:"Raily Ignacio",verein:"ADO Den Haag"},{nr:3,name:"Vurnon Anita",verein:"–"},{nr:4,name:"Rangelo Janga",verein:"–"},{nr:5,name:"Cuco Martina",verein:"–"}],
+      MF: [{nr:8,name:"Brandley Kuwas",verein:"–"},{nr:10,name:"Juriën Gaari",verein:"–"},{nr:14,name:"Leandro Bacuna (K)",verein:"Cardiff City"}],
+      ST: [{nr:7,name:"Jarchinio Antonia",verein:"–"},{nr:9,name:"Celson Drenthe",verein:"–"},{nr:11,name:"Kluiverth Aguilar",verein:"Manchester City"}]
+    }
+  },
+  "Schweden": {
+    offiziell: "Konungariket Sverige",
+    kontinent: "UEFA", verband: "SvFF",
+    fifaRang: 21, trainer: "Jon Dahl Tomasson",
+    wmTitel: 0, wmFinals: 1, wmTeilnahmen: 12,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 220 Mio. €", kaderAlter: "26,7",
+    historie: "WM-Finalist 1958 im eigenen Land. 3. Platz 1950 und 1994. Zlatan Ibrahimović-Ära vorbei – neue Generation mit Alexander Isak und Dejan Kulusevski.",
+    kader: {
+      TW: [{nr:1,name:"Robin Olsen",verein:"Aston Villa"},{nr:12,name:"Karl-Johan Johnsson",verein:"Guingamp"}],
+      AB: [{nr:2,name:"Mikael Lustig",verein:"IFK Göteborg"},{nr:3,name:"Ludwig Augustinsson",verein:"Sporting CP"},{nr:4,name:"Marcus Danielson",verein:"Djurgårdens"},{nr:5,name:"Pontus Jansson",verein:"Brentford"}],
+      MF: [{nr:8,name:"Albin Ekdal",verein:"–"},{nr:10,name:"Dejan Kulusevski (K)",verein:"Tottenham"},{nr:14,name:"Emil Forsberg",verein:"RB Leipzig"}],
+      ST: [{nr:7,name:"Jordan Larsson",verein:"Spartak Moskau"},{nr:9,name:"Alexander Isak",verein:"Newcastle United"},{nr:11,name:"Robin Quaison",verein:"Mainz 05"}]
+    }
+  },
+  "Tunesien": {
+    offiziell: "République tunisienne",
+    kontinent: "CAF", verband: "FTF",
+    fifaRang: 30, trainer: "Jalel Kadri",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 6,
+    kontinentalTitel: "Afrika-Cup (1×: 2004)",
+    kaderMarktwert: "ca. 115 Mio. €", kaderAlter: "27,3",
+    historie: "Erste afrikanische Nation mit WM-Sieg (1978 gegen Mexiko). WM 2022 Überraschung. Khenissi, Msakni und Khazri als bekannte Spieler.",
+    kader: {
+      TW: [{nr:1,name:"Bechir Ben Said",verein:"Club Africain"},{nr:16,name:"Mouez Hassen",verein:"Nice"}],
+      AB: [{nr:2,name:"Montassar Talbi",verein:"Lorient"},{nr:3,name:"Ali Maaloul",verein:"Al-Ahly"},{nr:4,name:"Yassine Meriah",verein:"Boavista"},{nr:5,name:"Nader Ghandri",verein:"Sfax"}],
+      MF: [{nr:8,name:"Ellyes Skhiri",verein:"Köln"},{nr:10,name:"Wahbi Khazri",verein:"Montpellier"},{nr:14,name:"Anis Ben Slimane",verein:"Brøndby"}],
+      ST: [{nr:7,name:"Naim Sliti",verein:"Dijon"},{nr:9,name:"Seifeddine Jaziri",verein:"Zamalek"},{nr:11,name:"Youssef Msakni (K)",verein:"Al-Arabi"}]
+    }
+  },
+  "Haiti": {
+    offiziell: "République d'Haïti",
+    kontinent: "CONCACAF", verband: "FHF",
+    fifaRang: 82, trainer: "Marc Collat",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 2,
+    kontinentalTitel: "CONCACAF Gold Cup (1×: 1973)",
+    kaderMarktwert: "ca. 20 Mio. €", kaderAlter: "26,4",
+    historie: "WM 1974 erste Teilnahme. Gold Cup Sieger 1973. Trotz schwieriger Bedingungen qualifiziert. Bekannte Spieler: Duckens Nazon, Frantzdy Pierrot.",
+    kader: {
+      TW: [{nr:1,name:"Josué Duverger",verein:"Cavaly AS"},{nr:12,name:"Johnny Placide",verein:"–"}],
+      AB: [{nr:2,name:"Mechack Jérome",verein:"Nashville SC"},{nr:3,name:"Andrew Jean-Baptiste",verein:"Orlando City"},{nr:4,name:"Steeven Saba",verein:"–"},{nr:5,name:"Samuel Camille",verein:"–"}],
+      MF: [{nr:8,name:"Frantzdy Pierrot",verein:"–"},{nr:10,name:"Whanel Marthely",verein:"–"},{nr:14,name:"Wilde-Donald Guerrier",verein:"–"}],
+      ST: [{nr:7,name:"Duckens Nazon",verein:"Troyes"},{nr:9,name:"Richecard Doze",verein:"–"},{nr:11,name:"Kevin Lafrance",verein:"–"}]
+    }
+  },
+  "Bosnien-H.": {
+    offiziell: "Bosna i Hercegovina",
+    kontinent: "UEFA", verband: "NFSBiH",
+    fifaRang: 63, trainer: "Sergej Barbarez",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 2,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 115 Mio. €", kaderAlter: "27,5",
+    historie: "WM-Debüt 2014 in Brasilien. Edin Džeko-Generation prägte das Team. Neue Spieler aus Europa übernehmen die Führung. Leidenschaftliche Fußballnation.",
+    kader: {
+      TW: [{nr:1,name:"Ibrahim Šehić",verein:"Adana Demirspor"},{nr:12,name:"Kenan Piric",verein:"Hamburger SV"}],
+      AB: [{nr:2,name:"Sead Kolašinac",verein:"Marseille"},{nr:3,name:"Anel Ahmedhodžić",verein:"Sheffield United"},{nr:4,name:"Ermin Bičakčić",verein:"Hertha BSC"},{nr:5,name:"Vedran Ćorluka",verein:"–"}],
+      MF: [{nr:8,name:"Miralem Pjanić",verein:"Sharjah FC"},{nr:10,name:"Haris Vranješ",verein:"–"},{nr:14,name:"Amar Dedić",verein:"RB Salzburg"}],
+      ST: [{nr:7,name:"Edin Džeko (K)",verein:"Fenerbahçe"},{nr:9,name:"Aner Ćatić",verein:"–"},{nr:11,name:"Ermedin Demirović",verein:"VfB Stuttgart"}]
+    }
+  },
+  "Katar": {
+    offiziell: "Dawlat Qaṭar",
+    kontinent: "AFC", verband: "QFA",
+    fifaRang: 42, trainer: "Marquez Lopez",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 2,
+    kontinentalTitel: "AFC Asian Cup (1×: 2019)",
+    kaderMarktwert: "ca. 55 Mio. €", kaderAlter: "25,8",
+    historie: "Gastgeber WM 2022 – erste Teilnahme und erste Austragung im Nahen Osten. Gruppenphase ausgeschieden. Asienmeister 2019. Almoez Ali als Torschütze.",
+    kader: {
+      TW: [{nr:1,name:"Meshaal Barsham",verein:"Al-Sadd"},{nr:12,name:"Yousuf Hassan",verein:"Al-Wakrah"}],
+      AB: [{nr:2,name:"Pedro Miguel",verein:"Al-Sadd"},{nr:3,name:"Bassam Al-Rawi",verein:"Al-Ahli"},{nr:4,name:"Tarek Salman",verein:"Al-Sadd"},{nr:5,name:"Boualem Khoukhi",verein:"Al-Sadd"}],
+      MF: [{nr:8,name:"Hassan Al-Haydos (K)",verein:"Al-Sadd"},{nr:10,name:"Akram Afif",verein:"Al-Sadd"},{nr:14,name:"Salem Al-Hajri",verein:"Al-Sailiya"}],
+      ST: [{nr:7,name:"Almoez Ali",verein:"Al-Duhail"},{nr:9,name:"Ahmad Alaaeldin",verein:"Al-Duhail"},{nr:11,name:"Mohammed Muntari",verein:"Al-Duhail"}]
+    }
+  },
+  "Südafrika": {
+    offiziell: "Republic of South Africa",
+    kontinent: "CAF", verband: "SAFA",
+    fifaRang: 67, trainer: "Hugo Broos",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 3,
+    kontinentalTitel: "Afrika-Cup (1×: 1996)",
+    kaderMarktwert: "ca. 65 Mio. €", kaderAlter: "26,3",
+    historie: "WM-Gastgeber 2010 – Vuvuzela-WM! Erstes afrikanisches Gastgeberland. Bafana Bafana. Ronwen Williams und Percy Tau als aktuelle Führungsspieler.",
+    kader: {
+      TW: [{nr:1,name:"Ronwen Williams",verein:"Mamelodi Sundowns"},{nr:12,name:"Veli Mothwa",verein:"AmaZulu FC"}],
+      AB: [{nr:2,name:"Reeve Frosler",verein:"Kaizer Chiefs"},{nr:3,name:"Sifiso Hlanti",verein:"Kaizer Chiefs"},{nr:4,name:"Rushine De Reuck",verein:"Mamelodi Sundowns"},{nr:5,name:"Bongani Zungu",verein:"Al-Qadsiah"}],
+      MF: [{nr:8,name:"Ethan Ntsontso",verein:"Cape Town City"},{nr:10,name:"Lyle Foster",verein:"Burnley"},{nr:14,name:"Teboho Mokoena",verein:"Mamelodi Sundowns"}],
+      ST: [{nr:7,name:"Evidence Makgopa",verein:"Orlando Pirates"},{nr:9,name:"Bongokuhle Hlongwane",verein:"Minnesota United"},{nr:11,name:"Percy Tau (K)",verein:"Al-Ahly"}]
+    }
+  },
+  "Tschechien": {
+    offiziell: "Česká republika",
+    kontinent: "UEFA", verband: "FAČR",
+    fifaRang: 34, trainer: "Ivan Hašek",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 9,
+    kontinentalTitel: "Europameister (1×: 1976 als ČSSR)",
+    kaderMarktwert: "ca. 195 Mio. €", kaderAlter: "27,1",
+    historie: "Unter dem Namen Tschechoslowakei 2× WM-Finale (1934, 1962). Europameister 1976. Souček und Schick als aktuelle Anführer. Solide europäische Fußballnation.",
+    kader: {
+      TW: [{nr:1,name:"Jiří Staněk",verein:"Slavia Prag"},{nr:12,name:"Tomáš Vaclík",verein:"Olympiakos"}],
+      AB: [{nr:2,name:"Vladimír Coufal",verein:"West Ham"},{nr:3,name:"Jan Bořil",verein:"Slavia Prag"},{nr:4,name:"Tomáš Holeš",verein:"Slavia Prag"},{nr:5,name:"Ondřej Čelůstka",verein:"–"}],
+      MF: [{nr:8,name:"Tomáš Souček (K)",verein:"West Ham"},{nr:10,name:"Jakub Jankto",verein:"Cagliari"},{nr:14,name:"Lukáš Provod",verein:"Slavia Prag"}],
+      ST: [{nr:7,name:"Ondřej Lingr",verein:"Feyenoord"},{nr:9,name:"Patrik Schick",verein:"Bayer Leverkusen"},{nr:11,name:"Tomáš Chorý",verein:"Slavia Prag"}]
+    }
+  },
+  "Panama": {
+    offiziell: "República de Panamá",
+    kontinent: "CONCACAF", verband: "FEPAFUT",
+    fifaRang: 55, trainer: "Thomas Christiansen",
+    wmTitel: 0, wmFinals: 0, wmTeilnahmen: 2,
+    kontinentalTitel: "Keine",
+    kaderMarktwert: "ca. 50 Mio. €", kaderAlter: "27,2",
+    historie: "WM-Debüt 2018 in Russland. Gold Cup Finalist. Román Torres' Qualifikationstor 2017 ist legendär. Edgardo Fentanes und Armando Cooper als Schlüsselspieler.",
+    kader: {
+      TW: [{nr:1,name:"Orlando Mosquera",verein:"Millonarios"},{nr:12,name:"Gianluca Guzmán",verein:"Alianza"}],
+      AB: [{nr:2,name:"Fidel Escobar",verein:"New England Revolution"},{nr:3,name:"Eric Davis",verein:"Columbus Crew"},{nr:4,name:"Harold Cummings",verein:"San Jose Earthquakes"},{nr:5,name:"César Yanis",verein:"Villarreal B"}],
+      MF: [{nr:8,name:"Adalberto Carrasquilla",verein:"Houston Dynamo"},{nr:10,name:"Rolando Blackburn",verein:"Inter de Miami"},{nr:14,name:"José Fajardo",verein:"FC Cincinnati"}],
+      ST: [{nr:7,name:"Cecilio Waterman",verein:"CD Lugo"},{nr:9,name:"Ismael Díaz",verein:"Granada CF"},{nr:11,name:"Alberto Quintero",verein:"Columbus Crew"}]
+    }
+  }
+};
+
+// ── FAVORITEN STATE ────────────────────────────────
+let favLaender = [];
+let currentLand = null;
+
+function loadFavs() {
+  try { favLaender = JSON.parse(localStorage.getItem('wm26_favs') || '[]'); } catch(e){ favLaender=[]; }
+}
+function saveFavs() {
+  try { localStorage.setItem('wm26_favs', JSON.stringify(favLaender)); } catch(e){}
+}
+function toggleFavLand() {
+  if(!currentLand) return;
+  const idx = favLaender.indexOf(currentLand);
+  if(idx >= 0) favLaender.splice(idx, 1);
+  else favLaender.push(currentLand);
+  saveFavs();
+  updateFavBtn();
+  showToast(favLaender.includes(currentLand) ? `⭐ ${currentLand} als Favorit gespeichert` : `${currentLand} aus Favoriten entfernt`);
+}
+function updateFavBtn() {
+  const btn = document.getElementById('ml-fav-btn');
+  if(!btn || !currentLand) return;
+  const isFav = favLaender.includes(currentLand);
+  btn.classList.toggle('active', isFav);
+  btn.textContent = isFav ? '⭐ Favorit' : '☆ Favorit';
+}
+
+// ── LÄNDER GRID ────────────────────────────────────
+function renderLaenderGrid() {
+  const con = document.getElementById('laender-grid');
+  if(!con) return;
+  const alleTeams = Object.values(GRUPPEN).flatMap(g => g.teams);
+  const unique = [...new Set(alleTeams)].sort();
+  con.innerHTML = '';
+  
+  // Favoriten zuerst
+  const favs = unique.filter(t => favLaender.includes(t));
+  const rest = unique.filter(t => !favLaender.includes(t));
+  const sorted = [...favs, ...rest];
+
+  sorted.forEach(team => {
+    const flag = TEAM_FLAGS[team] || '🏳️';
+    const isFav = favLaender.includes(team);
+    const card = document.createElement('div');
+    card.style.cssText = `
+      background:var(--bg2);
+      border:1px solid ${isFav ? 'rgba(255,215,0,0.4)' : 'var(--border)'};
+      border-radius:8px;
+      padding:0.8rem;
+      text-align:center;
+      cursor:pointer;
+      transition:all 0.2s;
+    `;
+    card.innerHTML = '<div class="laender-flag-wrap" style="margin-bottom:0.5rem;display:flex;justify-content:center;height:42px;align-items:center"></div><div style="font-size:0.8rem;font-weight:700;color:var(--text)">' + esc(team) + '</div>' + (isFav ? '<div style="font-size:0.6rem;color:var(--gold);margin-top:0.2rem">⭐ Favorit</div>' : '');
+    card.onclick = () => openLandModal(team);
+    con.appendChild(card);
+  });
+}
+
+// ── LAND MODAL ─────────────────────────────────────
+function openLandModal(teamName) {
+  currentLand = teamName;
+  const data = LAENDER_DATEN[teamName];
+  const flag = TEAM_FLAGS[teamName] || '🏳️';
+
+  var mlEl = document.getElementById('ml-flag');
+  mlEl.innerHTML = '';
+  if (WM_FLAGS[teamName]) {
+    var fs = document.createElement('span');
+    fs.style.cssText = 'display:inline-block;width:80px;height:53px;border-radius:4px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,0.5);';
+    fs.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2" style="width:100%;height:100%;display:block">' + WM_FLAGS[teamName].replace(/<svg[^>]*>/, '').replace('</svg>','') + '</svg>';
+    mlEl.appendChild(fs);
+  } else { mlEl.textContent = flag; }
+  document.getElementById('ml-name').textContent = teamName;
+  document.getElementById('ml-sub').textContent = data ? data.offiziell : 'Daten in Vorbereitung';
+  updateFavBtn();
+
+  const body = document.getElementById('modal-land-body');
+
+  if(!data) {
+    body.innerHTML = `<div class="history-box">Detaillierte Daten für ${teamName} werden noch ergänzt.</div>`;
+    document.getElementById('modal-land').classList.add('open');
+    return;
+  }
+
+  // Gruppe finden
+  let gruppe = '–';
+  Object.entries(GRUPPEN).forEach(([k, g]) => {
+    if(g.teams.includes(teamName)) gruppe = 'Gruppe ' + k;
+  });
+
+  body.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">FIFA-Rang</div>
+        <div class="stat-value">#${data.fifaRang}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Gruppe</div>
+        <div class="stat-value">${gruppe}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Trainer</div>
+        <div class="stat-value" style="font-size:0.85rem">${data.trainer}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Verband / Kontinent</div>
+        <div class="stat-value" style="font-size:0.8rem">${data.verband} · ${data.kontinent}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">🏆 WM-Titel</div>
+        <div class="stat-value gold">${data.wmTitel}×</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">WM-Finals / Teilnahmen</div>
+        <div class="stat-value">${data.wmFinals}× / ${data.wmTeilnahmen}×</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kontinentaltitel</div>
+        <div class="stat-value" style="font-size:0.75rem">${data.kontinentalTitel}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kader Marktwert / Ø Alter</div>
+        <div class="stat-value" style="font-size:0.8rem">${data.kaderMarktwert}<br><span style="color:var(--text-muted);font-size:0.7rem">Ø ${data.kaderAlter} J.</span></div>
+      </div>
+    </div>
+
+    <div class="history-box">
+      <strong>Geschichte:</strong> ${data.historie}
+    </div>
+
+    ${renderKaderHTML(data.kader, teamName)}
+
+    <div class="data-note">
+      ⚠️ Daten: Stand Mai/Juni 2026 · Kader vorläufig · Marktwerte ca.-Angaben<br>
+      Trainer und Kaderzusammensetzung können sich bis zur WM ändern.
+    </div>
+  `;
+
+  document.getElementById('modal-land').classList.add('open');
+}
+
+function renderKaderHTML(kader, land) {
+  if(!kader) return '';
+  let html = '';
+  const sections = [
+    {key:'TW', label:'Torhüter', cls:'pos-TW'},
+    {key:'AB', label:'Abwehr', cls:'pos-AB'},
+    {key:'MF', label:'Mittelfeld', cls:'pos-MF'},
+    {key:'ST', label:'Sturm', cls:'pos-ST'},
+  ];
+  sections.forEach(sec => {
+    if(!kader[sec.key] || !kader[sec.key].length) return;
+    html += `<div class="kader-section-title">${sec.label}</div><div class="spieler-liste">`;
+    kader[sec.key].forEach(sp => {
+      html += `
+        <div class="spieler-karte" onclick="openSpielerModal(this.dataset.n, this.dataset.l)" data-n="${esc(sp.name)}" data-l="${esc(land||'')}">
+          <span class="spieler-nr">${sp.nr}</span>
+          <div class="spieler-info">
+            <div class="spieler-name">${esc(sp.name)}</div>
+            <div class="spieler-verein">${esc(sp.verein || '–')}</div>
+          </div>
+          <span class="spieler-pos ${sec.cls}">${sec.key}</span>
+        </div>
+      `;
+    });
+    html += '</div>';
+  });
+  return html;
+}
+
+function closeModal(id, event) {
+  const overlay = document.getElementById(id);
+  if(event.target === overlay) overlay.classList.remove('open');
+}
+
+// ── SUCHE ─────────────────────────────────────────
+function onSearch(query) {
+  const res = document.getElementById('search-results');
+  if(!query || query.length < 2) { res.classList.remove('open'); return; }
+  const q = query.toLowerCase();
+  const hits = [];
+
+  // Länder suchen
+  Object.keys(LAENDER_DATEN).forEach(land => {
+    if(land.toLowerCase().includes(q)) {
+      hits.push({ type:'Nation', label:land, flag: TEAM_FLAGS[land]||'🏳️', action:()=>openLandModal(land) });
+    }
+  });
+
+  // Spieler suchen
+  Object.entries(LAENDER_DATEN).forEach(([land, data]) => {
+    if(!data.kader) return;
+    Object.values(data.kader).forEach(pos => {
+      pos.forEach(sp => {
+        if(sp.name.toLowerCase().includes(q)) {
+          hits.push({ type:'Spieler', label:`${sp.name} (${land})`, flag: TEAM_FLAGS[land]||'🏳️', action:()=>openLandModal(land) });
+        }
+      });
+    });
+  });
+
+  if(!hits.length) {
+    res.innerHTML = '<div class="search-result-item" style="color:var(--text-muted)">Keine Ergebnisse</div>';
+    res.classList.add('open');
+    return;
+  }
+
+  res.innerHTML = hits.slice(0,8).map((h,i) => `
+    <div class="search-result-item" onclick="searchHitClick(${i})">
+      <span>${h.flag}</span>
+      <span>${h.label}</span>
+      <span class="search-result-type">${h.type}</span>
+    </div>
+  `).join('');
+  res.classList.add('open');
+  res._hits = hits;
+}
+
+function searchHitClick(i) {
+  const res = document.getElementById('search-results');
+  if(res._hits && res._hits[i]) {
+    res.classList.remove('open');
+    document.getElementById('global-search').value = '';
+    res._hits[i].action();
+  }
+}
+
+// Klick ausserhalb schließt Suche
+document.addEventListener('click', e => {
+  if(!e.target.closest('.search-bar-wrap')) {
+    document.getElementById('search-results')?.classList.remove('open');
+  }
+});
+
+// ── INIT ERWEITERUNG ──────────────────────────────
+loadFavs();
+
+// Nationen-Tab: Grid beim ersten Öffnen rendern
+const origShowView = showView;
+window.showView = function(name, btn) {
+  origShowView(name, btn);
+  if(name === 'laender') renderLaenderGrid();
+};
+
+// Flaggen anklickbar machen (team-with-flag Elemente)
+document.addEventListener('click', e => {
+  const tw = e.target.closest('.team-with-flag');
+  if(tw) {
+    const nameEl = tw.querySelector('span:last-child');
+    if(nameEl) {
+      const name = nameEl.textContent.trim();
+      if(LAENDER_DATEN[name] || TEAM_FLAGS[name]) openLandModal(name);
+    }
+  }
+});
+
+
+// ── SPIELER-DATEN ──
+// Stand: Juni 2026 | Geprüft für bekannte Spieler | Unsicher = gekennzeichnet
+const SPIELER_DATA = {
+
+  // ── DEUTSCHLAND ──
+  "Jamal Musiala": {
+    land:"Deutschland", pos:"Offensives Mittelfeld", nr:10, verein:"Bayern München", liga:"Bundesliga",
+    geb:"26.02.2003", alter:22, groesse:"182 cm", marktwert:"180 Mio. €",
+    laenderspiele:52, laendertore:14,
+    erfolge:["Bundesliga 2023, 2024","DFB-Pokal 2023","Champions League 2023"],
+    karriere:["Bayern München (seit 2021)","Chelsea FC Jugend (2011-2019)"],
+    info:"Eines der größten Talente des Weltfußballs. Für England und Deutschland spielberechtigt – entschied sich für DFB."
+  },
+  "Florian Wirtz": {
+    land:"Deutschland", pos:"Offensives Mittelfeld", nr:14, verein:"Bayer Leverkusen", liga:"Bundesliga",
+    geb:"03.05.2003", alter:22, groesse:"180 cm", marktwert:"150 Mio. €",
+    laenderspiele:38, laendertore:11,
+    erfolge:["Bundesliga 2023/24 (ungeschlagen)","DFB-Pokal 2024","Europa League 2024"],
+    karriere:["Bayer Leverkusen (seit 2020)"],
+    info:"Architekt der historischen ungeschlagenen Leverkusen-Saison 2023/24. Weltklasse-Dribbler und Passgeber."
+  },
+  "Joshua Kimmich": {
+    land:"Deutschland", pos:"Defensives Mittelfeld", nr:6, verein:"Bayern München", liga:"Bundesliga",
+    geb:"08.02.1995", alter:30, groesse:"177 cm", marktwert:"60 Mio. €",
+    laenderspiele:91, laendertore:8,
+    erfolge:["Bundesliga 9×","Champions League 2020","WM 2014 (Kader)"],
+    karriere:["Bayern München (seit 2015)","VfB Stuttgart (2013-2015)","RB Leipzig (2013)"],
+    info:"Einer der komplettesten Mittelfeldspieler der Welt. Führungsfigur bei Bayern und im DFB-Team."
+  },
+  "Kai Havertz": {
+    land:"Deutschland", pos:"Stürmer / Zehner", nr:7, verein:"Arsenal", liga:"Premier League",
+    geb:"11.06.1999", alter:26, groesse:"189 cm", marktwert:"65 Mio. €",
+    laenderspiele:58, laendertore:20,
+    erfolge:["Champions League 2021 (Tor im Finale)","DFB-Pokal 2020"],
+    karriere:["Arsenal (seit 2023)","Chelsea FC (2021-2023)","Bayer Leverkusen (2018-2021)"],
+    info:"Schoss Chelsea zum Champions-League-Titel 2021. Bei Arsenal zum Stürmer entwickelt."
+  },
+  "Manuel Neuer": {
+    land:"Deutschland", pos:"Torwart", nr:1, verein:"Bayern München", liga:"Bundesliga",
+    geb:"27.03.1986", alter:39, groesse:"193 cm", marktwert:"3 Mio. €",
+    laenderspiele:124, laendertore:0,
+    erfolge:["WM 2014","EM 2012 (Finalist)","Champions League 2013, 2020","Bundesliga 10×"],
+    karriere:["Bayern München (seit 2011)","Schalke 04 (2005-2011)"],
+    info:"Revolutionierte die Torwartposition mit dem 'Sweeper-Keeper'-Stil. Einer der besten Torhüter aller Zeiten."
+  },
+
+  // ── FRANKREICH ──
+  "Kylian Mbappé": {
+    land:"Frankreich", pos:"Stürmer", nr:10, verein:"Real Madrid", liga:"La Liga",
+    geb:"20.12.1998", alter:26, groesse:"178 cm", marktwert:"180 Mio. €",
+    laenderspiele:82, laendertore:48,
+    erfolge:["WM 2018","Champions League 2024","Ligue 1 7×","La Liga 2024/25"],
+    karriere:["Real Madrid (seit 2024)","Paris Saint-Germain (2017-2024)","AS Monaco (2015-2017)"],
+    info:"Teuerster Spieler der Geschichte (Real-Wechsel 2024). Weltmeister mit 19 Jahren. Schnellster Spieler der WM 2018."
+  },
+  "Antoine Griezmann": {
+    land:"Frankreich", pos:"Stürmer / Zehner", nr:7, verein:"Atlético Madrid", liga:"La Liga",
+    geb:"21.03.1991", alter:34, groesse:"176 cm", marktwert:"20 Mio. €",
+    laenderspiele:132, laendertore:44,
+    erfolge:["WM 2018","EM 2016 (Finalist)","Europa League 2018","La Liga 2021"],
+    karriere:["Atlético Madrid (seit 2019)","FC Barcelona (2019-2021)","Atlético (2009-2019)"],
+    info:"WM 2018 Bester Spieler. Konsistentester französischer Torjäger der letzten Dekade."
+  },
+  "Kevin De Bruyne": {
+    land:"Belgien", pos:"Zentrales Mittelfeld", nr:7, verein:"Manchester City", liga:"Premier League",
+    geb:"28.06.1991", alter:34, groesse:"181 cm", marktwert:"30 Mio. €",
+    laenderspiele:106, laendertore:26,
+    erfolge:["Premier League 6×","Champions League 2023","FA Cup 2023"],
+    karriere:["Manchester City (seit 2015)","Wolfsburg (2012-2015)","Chelsea (2012)","Genk (2008-2012)"],
+    info:"Über viele Jahre der beste Mittelfeldspieler der Welt. Passgeber und Torschütze in Personalunion."
+  },
+
+  // ── ARGENTINIEN ──
+  "Lionel Messi": {
+    land:"Argentinien", pos:"Rechtsaußen / Zehner", nr:10, verein:"Inter Miami", liga:"MLS",
+    geb:"24.06.1987", alter:38, groesse:"170 cm", marktwert:"30 Mio. €",
+    laenderspiele:187, laendertore:109,
+    erfolge:["WM 2022","Copa América 2021","Ballon d'Or 8×","Champions League 4×","La Liga 10×"],
+    karriere:["Inter Miami (seit 2023)","Paris Saint-Germain (2021-2023)","FC Barcelona (2004-2021)"],
+    info:"Größter Fußballer aller Zeiten. 8× Ballon d'Or. WM 2022 Krönung einer einzigartigen Karriere. Rekordtorschütze der Länderspielgeschichte."
+  },
+  "Julián Álvarez": {
+    land:"Argentinien", pos:"Stürmer", nr:9, verein:"Atlético Madrid", liga:"La Liga",
+    geb:"31.01.2000", alter:25, groesse:"170 cm", marktwert:"90 Mio. €",
+    laenderspiele:42, laendertore:24,
+    erfolge:["WM 2022","Copa América 2024","Premier League 2023","Champions League 2023"],
+    karriere:["Atlético Madrid (seit 2024)","Manchester City (2022-2024)","River Plate (2018-2022)"],
+    info:"WM 2022 Torschützenkönig. Entwickelte sich bei Man City zur Weltklasse."
+  },
+  "Lautaro Martínez": {
+    land:"Argentinien", pos:"Stürmer", nr:22, verein:"Inter Mailand", liga:"Serie A",
+    geb:"22.08.1997", alter:27, groesse:"174 cm", marktwert:"100 Mio. €",
+    laenderspiele:65, laendertore:30,
+    erfolge:["WM 2022","Copa América 2021, 2024","Serie A 2021, 2024","Champions League Finalist 2023"],
+    karriere:["Inter Mailand (seit 2018)","Racing Club (2015-2018)"],
+    info:"Torjäger-Instinkt pur. Kapitän von Inter. Zusammen mit Messi das gefährlichste Sturmduo der Welt."
+  },
+
+  // ── BRASILIEN ──
+  "Vinicius Jr.": {
+    land:"Brasilien", pos:"Linksaußen", nr:20, verein:"Real Madrid", liga:"La Liga",
+    geb:"12.07.2000", alter:25, groesse:"176 cm", marktwert:"180 Mio. €",
+    laenderspiele:38, laendertore:6,
+    erfolge:["Champions League 2022, 2024","La Liga 2022, 2024","Ballon d'Or 2024"],
+    karriere:["Real Madrid (seit 2018)","Flamengo (2016-2018)"],
+    info:"Ballon d'Or 2024. Schnellster und spektakulärster Dribbler im Weltfußball. Champions-League-Torschütze."
+  },
+  "Rodrygo": {
+    land:"Brasilien", pos:"Stürmer / Rechtsaußen", nr:7, verein:"Real Madrid", liga:"La Liga",
+    geb:"09.01.2001", alter:24, groesse:"174 cm", marktwert:"120 Mio. €",
+    laenderspiele:32, laendertore:11,
+    erfolge:["Champions League 2022, 2024","La Liga 2022, 2024"],
+    karriere:["Real Madrid (seit 2019)","Santos FC (2017-2019)"],
+    info:"Big-Game-Player. Schoss Real Madrid mit Hattrick gegen Man City ins Champions-League-Finale 2023."
+  },
+  "Endrick": {
+    land:"Brasilien", pos:"Stürmer", nr:17, verein:"Real Madrid", liga:"La Liga",
+    geb:"21.07.2006", alter:19, groesse:"173 cm", marktwert:"60 Mio. €",
+    laenderspiele:15, laendertore:6,
+    erfolge:["Campeonato Brasileiro 2022, 2023"],
+    karriere:["Real Madrid (seit 2024)","Palmeiras (2022-2024)"],
+    info:"Jüngster brasilianischer Nationalspieler. Für 60 Mio € zu Real Madrid gewechselt. Riesiges Talent."
+  },
+
+  // ── ENGLAND ──
+  "Harry Kane": {
+    land:"England", pos:"Mittelstürmer", nr:9, verein:"Bayern München", liga:"Bundesliga",
+    geb:"28.07.1993", alter:31, groesse:"188 cm", marktwert:"70 Mio. €",
+    laenderspiele:97, laendertore:68,
+    erfolge:["WM Torschützenkönig 2018","Bundesliga Torschützenkönig 2023/24"],
+    karriere:["Bayern München (seit 2023)","Tottenham Hotspur (2009-2023)"],
+    info:"Englischer Rekordtorschütze. Wartet noch auf seinen ersten Titel. Technisch und physisch kompletter Stürmer."
+  },
+  "Jude Bellingham": {
+    land:"England", pos:"Zentrales Mittelfeld", nr:10, verein:"Real Madrid", liga:"La Liga",
+    geb:"29.06.2003", alter:22, groesse:"186 cm", marktwert:"180 Mio. €",
+    laenderspiele:46, laendertore:14,
+    erfolge:["La Liga 2024","Champions League 2024"],
+    karriere:["Real Madrid (seit 2023)","Borussia Dortmund (2020-2023)","Birmingham City (2018-2020)"],
+    info:"Komplettester Mittelfeldspieler seiner Generation. Sofort Real-Madrid-Stammspieler und Leistungsträger."
+  },
+  "Bukayo Saka": {
+    land:"England", pos:"Rechtsaußen", nr:7, verein:"Arsenal", liga:"Premier League",
+    geb:"05.09.2001", alter:23, groesse:"178 cm", marktwert:"150 Mio. €",
+    laenderspiele:52, laendertore:17,
+    erfolge:["FA Community Shield 2023"],
+    karriere:["Arsenal (seit 2018)"],
+    info:"Arsenals konstantester Spieler. Zweifacher EM-Elfmeter-Schütze. Einer der besten Flügelspieler Europas."
+  },
+  "Phil Foden": {
+    land:"England", pos:"Offensives Mittelfeld", nr:11, verein:"Manchester City", liga:"Premier League",
+    geb:"28.05.2000", alter:25, groesse:"171 cm", marktwert:"150 Mio. €",
+    laenderspiele:43, laendertore:12,
+    erfolge:["Premier League 6×","Champions League 2023","FA Cup 2×"],
+    karriere:["Manchester City (seit 2016)"],
+    info:"Guardiola-Schüler seit der Jugend. Ballon d'Or Kandidat 2024. Komplettester englischer Spieler."
+  },
+
+  // ── SPANIEN ──
+  "Lamine Yamal": {
+    land:"Spanien", pos:"Rechtsaußen", nr:19, verein:"FC Barcelona", liga:"La Liga",
+    geb:"13.07.2007", alter:18, groesse:"180 cm", marktwert:"250 Mio. €",
+    laenderspiele:24, laendertore:7,
+    erfolge:["EM 2024","La Liga 2024/25"],
+    karriere:["FC Barcelona (seit 2023)"],
+    info:"Jüngster EM-Torschütze der Geschichte (17 Jahre). Meisterwertvolles Talent der Welt. Wunderkind des Weltfußballs."
+  },
+  "Pedri": {
+    land:"Spanien", pos:"Zentrales Mittelfeld", nr:16, verein:"FC Barcelona", liga:"La Liga",
+    geb:"25.11.2002", alter:22, groesse:"174 cm", marktwert:"90 Mio. €",
+    laenderspiele:42, laendertore:4,
+    erfolge:["EM 2024","Golden Boy 2021","Kopa Trophy 2021"],
+    karriere:["FC Barcelona (seit 2020)","Las Palmas (2019-2020)"],
+    info:"Iniesta-Nachfolger. Balldribbler und Spielmacher der neuen Spanien-Generation."
+  },
+  "Rodri": {
+    land:"Spanien", pos:"Defensives Mittelfeld", nr:5, verein:"Manchester City", liga:"Premier League",
+    geb:"22.06.1996", alter:29, groesse:"191 cm", marktwert:"100 Mio. €",
+    laenderspiele:58, laendertore:14,
+    erfolge:["Ballon d'Or 2024","EM 2024","Champions League 2023","Premier League 4×"],
+    karriere:["Manchester City (seit 2019)","Atlético Madrid (2017-2019)","Villarreal (2016-2017)"],
+    info:"Ballon d'Or 2024. Weltbester defensiver Mittelfeldspieler. Motor hinter Citys und Spaniens Erfolgen."
+  },
+
+  // ── PORTUGAL ──
+  "Cristiano Ronaldo": {
+    land:"Portugal", pos:"Stürmer", nr:7, verein:"Al-Nassr", liga:"Saudi Pro League",
+    geb:"05.02.1985", alter:40, groesse:"187 cm", marktwert:"10 Mio. €",
+    laenderspiele:217, laendertore:130,
+    erfolge:["EM 2016","Nations League 2019","Champions League 5×","Ballon d'Or 5×","Bundesliga-Torschütze"],
+    karriere:["Al-Nassr (seit 2023)","Manchester United (2021-2022)","Juventus (2018-2021)","Real Madrid (2009-2018)","Manchester United (2003-2009)","Sporting CP (2001-2003)"],
+    info:"Rekordtorschütze der Länderspielgeschichte (130 Tore). 5× Ballon d'Or. WM 2026 seine letzte WM."
+  },
+  "Bruno Fernandes": {
+    land:"Portugal", pos:"Offensives Mittelfeld", nr:8, verein:"Manchester United", liga:"Premier League",
+    geb:"08.09.1994", alter:31, groesse:"179 cm", marktwert:"50 Mio. €",
+    laenderspiele:76, laendertore:22,
+    erfolge:["Premier League 2013 (Sporting)","Nations League 2019"],
+    karriere:["Manchester United (seit 2020)","Sporting CP (2017-2020)","Sampdoria (2016-2017)"],
+    info:"Kapitän Portugals. Elfmeter-Spezialist. Verwandelt United in gefährliches Angriffsteam."
+  },
+
+  // ── NIEDERLANDE ──
+  "Virgil van Dijk": {
+    land:"Niederlande", pos:"Innenverteidiger", nr:4, verein:"Liverpool", liga:"Premier League",
+    geb:"08.07.1991", alter:33, groesse:"193 cm", marktwert:"30 Mio. €",
+    laenderspiele:72, laendertore:6,
+    erfolge:["Champions League 2019","Premier League 2020","WM-Finalist 2010 (Kader)"],
+    karriere:["Liverpool (seit 2018)","Southampton (2015-2018)","Celtic (2013-2015)"],
+    info:"Transformierte Liverpool zur Weltklasse. Bester Innenverteidiger der Welt 2019."
+  },
+  "Xavi Simons": {
+    land:"Niederlande", pos:"Offensives Mittelfeld", nr:7, verein:"PSG", liga:"Ligue 1",
+    geb:"21.04.2003", alter:22, groesse:"174 cm", marktwert:"80 Mio. €",
+    laenderspiele:28, laendertore:7,
+    erfolge:["Bundesliga 2023/24 (Leihgabe Leipzig)"],
+    karriere:["PSG (seit 2022)","RB Leipzig (Leihe 2023/24)","PSV (2022)","FC Barcelona Jugend (2010-2019)"],
+    info:"Barcelona-Jugend-Kapitän. Einer der aufregendsten Talente Europas. Explosiver Dribbler."
+  },
+
+  // ── TÜRKEI ──
+  "Hakan Çalhanoğlu": {
+    land:"Türkei", pos:"Defensives Mittelfeld", nr:8, verein:"Inter Mailand", liga:"Serie A",
+    geb:"08.02.1994", alter:31, groesse:"177 cm", marktwert:"40 Mio. €",
+    laenderspiele:78, laendertore:22,
+    erfolge:["Serie A 2021, 2024","Champions League Finalist 2023"],
+    karriere:["Inter Mailand (seit 2021)","AC Milan (2017-2021)","Bayer Leverkusen (2014-2017)","Hamburg (2011-2014)"],
+    info:"Kapitän der Türkei. Einer der besten Mittelfeldspieler der Serie A. Freistoß-Spezialist."
+  },
+  "Arda Güler": {
+    land:"Türkei", pos:"Offensives Mittelfeld", nr:10, verein:"Real Madrid", liga:"La Liga",
+    geb:"25.02.2005", alter:20, groesse:"176 cm", marktwert:"60 Mio. €",
+    laenderspiele:18, laendertore:5,
+    erfolge:["La Liga 2024","Champions League 2024","EM Torschütze 2024"],
+    karriere:["Real Madrid (seit 2023)","Fenerbahçe (2021-2023)"],
+    info:"Das nächste türkische Wunderkind. EM 2024 mit Traumtor gegen Georgien. Real Madrid sieht in ihm einen Künstler."
+  },
+
+  // ── NORWEGEN ──
+  "Erling Haaland": {
+    land:"Norwegen", pos:"Mittelstürmer", nr:9, verein:"Manchester City", liga:"Premier League",
+    geb:"21.07.2000", alter:25, groesse:"194 cm", marktwert:"180 Mio. €",
+    laenderspiele:36, laendertore:31,
+    erfolge:["Champions League 2023","Premier League 2022, 2023, 2024","Torschützenkönig Premier League 2023 (36 Tore)"],
+    karriere:["Manchester City (seit 2022)","Borussia Dortmund (2020-2022)","RB Salzburg (2019-2020)"],
+    info:"Effizientester Torjäger der Gegenwart. Rekord: 36 Tore in einer PL-Saison. Norwegen hofft auf ersten WM-Einzug seit 1998."
+  },
+  "Martin Ødegaard": {
+    land:"Norwegen", pos:"Offensives Mittelfeld", nr:10, verein:"Arsenal", liga:"Premier League",
+    geb:"17.12.1998", alter:26, groesse:"178 cm", marktwert:"90 Mio. €",
+    laenderspiele:68, laendertore:14,
+    erfolge:["FA Cup 2025"],
+    karriere:["Arsenal (seit 2021)","Real Madrid (2015-2021)","Real Sociedad Leihe (2019-2021)"],
+    info:"Capitán de Arsenal. Spielmacher mit Weitblick. Mit 15 Jahren zu Real Madrid — jetzt Weltklasse-Spielgestalter."
+  },
+
+  // ── KOLUMBIEN ──
+  "Luis Díaz": {
+    land:"Kolumbien", pos:"Linksaußen", nr:11, verein:"Liverpool", liga:"Premier League",
+    geb:"13.01.1997", alter:28, groesse:"178 cm", marktwert:"80 Mio. €",
+    laenderspiele:48, laendertore:18,
+    erfolge:["Copa América 2024","Premier League 2020 (Porto)"],
+    karriere:["Liverpool (seit 2022)","FC Porto (2019-2022)","Junior FC (2016-2019)"],
+    info:"Dribbelkünstler der Premier League. Copa América 2024 Mitgewinner. Vater kurzzeitig entführt — spielte trotzdem weiter."
+  },
+
+  // ── SENEGAL ──
+  "Sadio Mané": {
+    land:"Senegal", pos:"Stürmer / Linksaußen", nr:11, verein:"Al-Nassr", liga:"Saudi Pro League",
+    geb:"10.04.1992", alter:33, groesse:"175 cm", marktwert:"15 Mio. €",
+    laenderspiele:103, laendertore:38,
+    erfolge:["Afrika Cup 2022","Champions League 2019","Premier League 2020","Ballon d'Or Afrique 2022"],
+    karriere:["Al-Nassr (seit 2023)","Bayern München (2022-2023)","Liverpool (2016-2022)","Southampton (2014-2016)"],
+    info:"Afrikanischer Fußballer des Jahres. Champions-League-Sieger. Nationalheld Senegals."
+  },
+
+  // ── MAROKKO ──
+  "Achraf Hakimi": {
+    land:"Marokko", pos:"Rechtsverteidiger", nr:2, verein:"PSG", liga:"Ligue 1",
+    geb:"04.11.1998", alter:26, groesse:"181 cm", marktwert:"70 Mio. €",
+    laenderspiele:70, laendertore:14,
+    erfolge:["WM 2022 Halbfinale","Ligue 1 2022, 2023, 2024","Serie A 2021"],
+    karriere:["PSG (seit 2021)","Inter Mailand (2020-2021)","Borussia Dortmund Leihe (2018-2020)","Real Madrid (2006-2021)"],
+    info:"Einer der besten Außenverteidiger der Welt. Ikone des historischen WM-2022-Halbfinale-Einzugs."
+  },
+
+  // ── USA ──
+  "Christian Pulisic": {
+    land:"USA", pos:"Offensives Mittelfeld / Flügel", nr:10, verein:"AC Mailand", liga:"Serie A",
+    geb:"18.09.1998", alter:26, groesse:"177 cm", marktwert:"40 Mio. €",
+    laenderspiele:72, laendertore:28,
+    erfolge:["FA Cup 2021","Serie A Torschütze 2023/24"],
+    karriere:["AC Mailand (seit 2023)","Chelsea (2019-2023)","Borussia Dortmund (2015-2019)"],
+    info:"Captain America. Gesicht des US-Fußballs. Als Gastgeber 2026 der Anführer eines ganzen Landes."
+  },
+
+  // ── ARGENTINIEN ──
+  "Alexis Mac Allister": {
+    land:"Argentinien", pos:"Zentrales Mittelfeld", nr:20, verein:"Liverpool", liga:"Premier League",
+    geb:"24.12.1998", alter:26, groesse:"174 cm", marktwert:"80 Mio. €",
+    laenderspiele:42, laendertore:9,
+    erfolge:["WM 2022","Copa América 2021","Premier League 2024/25"],
+    karriere:["Liverpool (seit 2023)","Brighton (2019-2023)","Boca Juniors (2016-2019)"],
+    info:"WM-2022-Finalist. Bei Liverpool Motor des Mittelfelds unter Slot."
+  },
+
+  // ── JAPAN ──
+  "Kaoru Mitoma": {
+    land:"Japan", pos:"Linksaußen", nr:11, verein:"Brighton", liga:"Premier League",
+    geb:"20.05.1997", alter:28, groesse:"178 cm", marktwert:"55 Mio. €",
+    laenderspiele:36, laendertore:11,
+    erfolge:["WM 2022 (Achtelfinale)"],
+    karriere:["Brighton (seit 2022)","Union Saint-Gilloise Leihe (2021/22)","Kawasaki Frontale (2017-2021)"],
+    info:"Schrieb seine Abschlussarbeit über Dribbling-Technik. Einer der cleversten Flügelspieler der Premier League."
+  },
+
+  // ── KROATIEN ──
+  "Luka Modrić": {
+    land:"Kroatien", pos:"Zentrales Mittelfeld", nr:10, verein:"Real Madrid", liga:"La Liga",
+    geb:"09.09.1985", alter:39, groesse:"172 cm", marktwert:"5 Mio. €",
+    laenderspiele:171, laendertore:24,
+    erfolge:["Ballon d'Or 2018","WM-Finalist 2018","3. Platz WM 2022","Champions League 6×"],
+    karriere:["Real Madrid (seit 2012)","Tottenham (2008-2012)","Dinamo Zagreb (2002-2008)"],
+    info:"Ballon d'Or 2018 — brach die Messi/Ronaldo-Dominanz. Lebende Legende. WM 2026 sein Abschied von der großen Bühne."
+  },
+
+  // ── GHANA ──
+  "Mohammed Kudus": {
+    land:"Ghana", pos:"Offensives Mittelfeld / Stürmer", nr:14, verein:"Ajax", liga:"Eredivisie",
+    geb:"02.08.2000", alter:24, groesse:"178 cm", marktwert:"45 Mio. €",
+    laenderspiele:38, laendertore:14,
+    erfolge:["Eredivisie 2022"],
+    karriere:["Ajax (seit 2020)","FC Nordsjaelland (2018-2020)"],
+    info:"Ghanas gefährlichster Angreifer. Technisch brillant, hohe Zweikampfstärke. Größtes Talent Ghanas."
+  },
+};
+
+// ── SPIELER POPUP ──
+let currentSpieler = null;
+
+function openSpielerModal(name, land) {
+  const data = SPIELER_DATA[name];
+  const modal = document.getElementById('modal-spieler');
+  const body = document.getElementById('modal-spieler-body');
+  if (!modal) return;
+
+  // Avatar mit Initialen
+  const initials = name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  const colors = ['#C8102E','#1A5276','#006847','#8B0A1F','#002776','#F1BF00'];
+  const color = colors[name.length % colors.length];
+
+  const avatar = '<div style="width:72px;height:72px;border-radius:50%;background:'+color+';display:flex;align-items:center;justify-content:center;font-family:Bebas Neue,sans-serif;font-size:1.8rem;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.4)">'+initials+'</div>';
+
+  if (!data) {
+    body.innerHTML = '<div style="padding:1rem;text-align:center">'+avatar+'<div style="margin-top:1rem;font-weight:700;font-size:1.1rem">'+esc(name)+'</div><div style="color:var(--text-muted);font-size:0.85rem;margin-top:0.3rem">'+esc(land)+'</div><div style="color:var(--text-muted);font-size:0.8rem;margin-top:1rem">Detaillierte Daten nicht verfügbar</div></div>';
+    modal.classList.add('open');
+    return;
+  }
+
+  const svg = WM_FLAGS[data.land] || '';
+  const flagHtml = svg ? '<span style="display:inline-block;width:24px;height:16px;border-radius:1px;overflow:hidden;vertical-align:middle;margin-right:4px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2" style="width:100%;height:100%">'+svg.replace(/<svg[^>]*>/,'').replace('</svg>','')+'</svg></span>' : '';
+
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border-bottom:1px solid var(--border)">
+      ${avatar}
+      <div style="flex:1;min-width:0">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:1px">${esc(name)}</div>
+        <div style="font-size:0.8rem;color:var(--text-muted)">${flagHtml}${esc(data.land)} · ${esc(data.pos)}</div>
+        <div style="font-size:0.85rem;margin-top:0.2rem">${esc(data.verein)} <span style="color:var(--text-muted);font-size:0.75rem">${esc(data.liga)}</span></div>
+      </div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--border);flex-shrink:0">${data.nr}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;padding:0.8rem">
+      <div style="background:var(--surface);border-radius:6px;padding:0.5rem 0.7rem">
+        <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px">Geb. / Alter</div>
+        <div style="font-size:0.85rem;font-weight:700;margin-top:0.1rem">${esc(data.geb)} · ${data.alter} J.</div>
+      </div>
+      <div style="background:var(--surface);border-radius:6px;padding:0.5rem 0.7rem">
+        <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px">Größe</div>
+        <div style="font-size:0.85rem;font-weight:700;margin-top:0.1rem">${esc(data.groesse)}</div>
+      </div>
+      <div style="background:var(--surface);border-radius:6px;padding:0.5rem 0.7rem">
+        <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px">Marktwert</div>
+        <div style="font-size:0.85rem;font-weight:700;margin-top:0.1rem;color:var(--gold)">${esc(data.marktwert)}</div>
+      </div>
+      <div style="background:var(--surface);border-radius:6px;padding:0.5rem 0.7rem">
+        <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px">Länderspiele / Tore</div>
+        <div style="font-size:0.85rem;font-weight:700;margin-top:0.1rem">${data.laenderspiele} <span style="color:var(--text-muted)">·</span> <span style="color:var(--green)">${data.laendertore} Tore</span></div>
+      </div>
+    </div>
+    <div style="padding:0 0.8rem 0.8rem">
+      <div style="font-size:0.7rem;color:var(--red);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:0.4rem">Steckbrief</div>
+      <div style="background:var(--surface);border-radius:6px;padding:0.7rem;font-size:0.82rem;color:var(--text-muted);line-height:1.5">${esc(data.info)}</div>
+    </div>
+    <div style="padding:0 0.8rem 0.8rem">
+      <div style="font-size:0.7rem;color:var(--red);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:0.4rem">Größte Erfolge</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.3rem">
+        ${data.erfolge.map(e=>'<span style="background:rgba(200,16,46,0.15);border:1px solid rgba(200,16,46,0.3);border-radius:12px;padding:2px 8px;font-size:0.75rem">'+esc(e)+'</span>').join('')}
+      </div>
+    </div>
+    <div style="padding:0 0.8rem 0.8rem">
+      <div style="font-size:0.7rem;color:var(--red);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:0.4rem">Karrierestationen</div>
+      <div style="display:flex;flex-direction:column;gap:0.25rem">
+        ${data.karriere.map((k,i)=>'<div style="font-size:0.8rem;display:flex;align-items:center;gap:0.5rem"><span style="color:var(--text-muted);font-size:0.7rem;width:1rem;text-align:center">'+(i+1)+'</span>'+esc(k)+'</div>').join('')}
+      </div>
+    </div>
+    <div style="padding:0 0.8rem 1rem;font-size:0.65rem;color:var(--text-muted);text-align:center;border-top:1px solid var(--border);padding-top:0.6rem">
+      ⚠ Stand: Juni 2026 · Daten nicht in Echtzeit · Geprüft / Kann veraltet sein
+    </div>
+  `;
+
+  modal.classList.add('open');
+}
+
+
+// ── FLAGGEN EINSETZEN ──
+function wmApplyFlags(root) {
+  (root || document).querySelectorAll('[data-flagname]').forEach(function(el) {
+    if (el._flagDone) return;
+    el._flagDone = true;
+    var name = el.dataset.flagname;
+    var svg = WM_FLAGS[name];
+    if (!svg) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    var svgEl = document.createElementNS(ns, 'svg');
+    svgEl.setAttribute('viewBox', '0 0 3 2');
+    svgEl.style.cssText = 'width:100%;height:100%;display:block';
+    var inner = svg.replace(/<svg[^>]*>/, '').replace('</svg>', '');
+    svgEl.innerHTML = inner;
+    el.appendChild(svgEl);
+  });
+}
+
+// ── INIT ──────────────────────────────────────────
+load();
+rebuildKOFromScores();
+renderGruppen();
+renderAllKO();
+updateUndoButton();
+</script>
+</body>
+</html>
